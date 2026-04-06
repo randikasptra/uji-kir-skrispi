@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net">
+  <diagram name="Class Diagram Uji KIR">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1200">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- USERS -->
+        <mxCell id="users" value="Users
+- id
+- name
+- email
+- password
+- role" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="50" width="200" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- KENDARAAN -->
+        <mxCell id="kendaraan" value="Kendaraan
+- id
+- user_id
+- no_plat
+- merk
+- jenis
+- tahun" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="250" width="220" height="160" as="geometry"/>
+        </mxCell>
+
+        <!-- PENDAFTARAN -->
+        <mxCell id="pendaftaran" value="Pendaftaran
+- id
+- kendaraan_id
+- tanggal_daftar" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="250" width="220" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- PENGUJIAN -->
+        <mxCell id="pengujian" value="Pengujian
+- id
+- nama_pengujian" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="400" y="450" width="200" height="100" as="geometry"/>
+        </mxCell>
+
+        <!-- HASIL PENGUJIAN -->
+        <mxCell id="hasil_pengujian" value="Hasil Pengujian
+- id
+- pendaftaran_id
+- pengujian_id
+- nilai
+- keterangan
+- status" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="250" width="250" height="180" as="geometry"/>
+        </mxCell>
+
+        <!-- HASIL AKHIR -->
+        <mxCell id="hasil_akhir" value="Hasil Akhir
+- id
+- pendaftaran_id
+- hasil
+- catatan
+- operator_id" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="450" width="220" height="150" as="geometry"/>
+        </mxCell>
+
+        <!-- OCR -->
+        <mxCell id="ocr" value="OCR Logs
+- id
+- kendaraan_id
+- gambar
+- hasil_teks" style="shape=rectangle;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="450" width="220" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- RELATIONS -->
+        <mxCell id="r1" style="endArrow=block;" edge="1" parent="1" source="users" target="kendaraan">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r2" style="endArrow=block;" edge="1" parent="1" source="kendaraan" target="pendaftaran">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r3" style="endArrow=block;" edge="1" parent="1" source="pendaftaran" target="hasil_pengujian">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r4" style="endArrow=block;" edge="1" parent="1" source="pengujian" target="hasil_pengujian">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r5" style="endArrow=block;" edge="1" parent="1" source="pendaftaran" target="hasil_akhir">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r6" style="endArrow=block;" edge="1" parent="1" source="users" target="hasil_akhir">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="r7" style="endArrow=block;" edge="1" parent="1" source="kendaraan" target="ocr">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

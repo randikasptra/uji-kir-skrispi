@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('hasil_pengujians', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('pendaftaran_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('pengujian_id')->constrained()->cascadeOnDelete();
+
+            $table->integer('nilai')->nullable();
+            $table->text('keterangan')->nullable();
+            $table->enum('status', ['lulus', 'tidak_lulus']);
+
+            // optional (kalau mau level pro 🔥)
+            // $table->foreignId('operator_id')->nullable()->constrained('users')->nullOnDelete();
+
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('hasil_pengujians');
+    }
+};
