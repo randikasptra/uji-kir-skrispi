@@ -1,56 +1,67 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\Operator\OperatorHasilUjiController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\User\UserDashboardController;
+use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
+
+// ==================== PUBLIC ROUTES ====================
 Route::get('/', function () {
     return view('welcome');
+})->name('home');
+
+// ==================== GOOGLE AUTH ROUTES ====================
+Route::prefix('auth')->name('auth.')->group(function () {
+    Route::get('/google', [SocialAuthController::class, 'redirectToGoogle'])->name('google');
+    Route::get('/google/callback', [SocialAuthController::class, 'handleGoogleCallback'])->name('google.callback');
 });
 
-
-Route::get('/auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback']);
-
-
-
-use App\Http\Controllers\Operator\HasilUjiController;
-
-Route::middleware(['auth'])->prefix('operator')->group(function () {
-    Route::get('/dashboard', fn() => view('pages.operator.dashboard'))->name('operator.dashboard');
-
-    // Alur uji KIR
-    Route::get('/scan', [HasilUjiController::class, 'scanIndex'])->name('operator.scan');
-    Route::post('/scan/proses', [HasilUjiController::class, 'prosesOcr'])->name('operator.scan.proses');
-    Route::get('/hasil-uji/{pendaftaran}/create', [HasilUjiController::class, 'create'])->name('operator.hasil-uji.create');
-    Route::post('/hasil-uji/{pendaftaran}', [HasilUjiController::class, 'store'])->name('operator.hasil-uji.store');
-});
-
-// USER
+// ==================== AUTHENTICATED ROUTES ====================
 Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pages.user.dashboard');
-    })->name('user.dashboard');
+    
+    // Profile Routes (semua role)
+    Route::prefix('profile')->name('profile.')->group(function () {
+        Route::get('/', [ProfileController::class, 'edit'])->name('edit');
+        Route::patch('/', [ProfileController::class, 'update'])->name('update');
+        Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
+    });
+    
+    // ==================== USER ROUTES ====================
+    Route::middleware(['role:user'])->prefix('user')->name('user.')->group(function () {
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+    });
+    
+    // ==================== OPERATOR ROUTES ====================
+    Route::middleware(['role:operator'])->prefix('operator')->name('operator.')->group(function () {
+        Route::get('/dashboard', [OperatorHasilUjiController::class, 'dashboard'])->name('dashboard');
+        Route::get('/antrian', [OperatorHasilUjiController::class, 'antrian'])->name('antrian');
+        Route::get('/laporan', [OperatorHasilUjiController::class, 'laporan'])->name('laporan');
+        
+        // Alur uji KIR
+        Route::prefix('uji')->name('uji.')->group(function () {
+            Route::get('/scan', [OperatorHasilUjiController::class, 'scanIndex'])->name('scan');
+            Route::post('/scan/proses', [OperatorHasilUjiController::class, 'prosesOcr'])->name('scan.proses');
+            Route::get('/hasil/{pendaftaran}/create', [OperatorHasilUjiController::class, 'create'])->name('hasil.create');
+            Route::post('/hasil/{pendaftaran}', [OperatorHasilUjiController::class, 'store'])->name('hasil.store');
+            Route::get('/hasil/{id}', [OperatorHasilUjiController::class, 'show'])->name('hasil.show');
+        });
+    });
+    
+    // ==================== ADMIN ROUTES ====================
+    Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/laporan/harian', [AdminDashboardController::class, 'laporanHarian'])->name('laporan.harian');
+        Route::get('/laporan/bulanan', [AdminDashboardController::class, 'laporanBulanan'])->name('laporan.bulanan');
+    });
 });
 
-// ADMIN
-Route::middleware(['auth'])->prefix('admin')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pages.admin.dashboard');
-    })->name('admin.dashboard');
-});
-
-// OPERATOR
-Route::middleware(['auth'])->prefix('operator')->group(function () {
-    Route::get('/dashboard', function () {
-        return view('pages.operator.dashboard');
-    })->name('operator.dashboard');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
+// ==================== INCLUDE AUTH ROUTES ====================
 require __DIR__ . '/auth.php';

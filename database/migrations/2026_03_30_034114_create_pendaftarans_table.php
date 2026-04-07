@@ -6,22 +6,17 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('pendaftarans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kendaraan_id')->constrained()->cascadeOnDelete();
-            $table->date('tanggal_daftar');
+            $table->foreignId('kendaraan_id')->constrained('kendaraans')->onDelete('cascade');
+            $table->date('tanggal_uji'); // ← PASTIKAN INI ADA
+            $table->enum('status', ['menunggu', 'lulus', 'tidak_lulus'])->default('menunggu');
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('pendaftarans');

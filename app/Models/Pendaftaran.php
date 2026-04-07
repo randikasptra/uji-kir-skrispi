@@ -3,14 +3,27 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Pendaftaran extends Model
 {
-    //
+    protected $table = 'pendaftarans';
+    
     protected $fillable = [
         'kendaraan_id',
-        'tanggal_daftar'
+        'tanggal_uji',
+        'status'
     ];
+
+    protected $casts = [
+        'tanggal_uji' => 'date:Y-m-d',
+    ];
+
+    // Accessor untuk format tanggal
+    public function getTanggalUjiFormattedAttribute()
+    {
+        return $this->tanggal_uji ? Carbon::parse($this->tanggal_uji)->format('d/m/Y') : '-';
+    }
 
     public function kendaraan()
     {
