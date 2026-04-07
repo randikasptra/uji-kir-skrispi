@@ -2,15 +2,29 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+// Ubah ini ↓
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class User extends Model
+// Extend Authenticatable, bukan Model biasa
+class User extends Authenticatable
 {
+    use Notifiable;
+
     protected $fillable = [
         'name',
         'email',
         'password',
         'role'
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'password' => 'hashed',
     ];
 
     public function kendaraans()
