@@ -10,9 +10,11 @@ return new class extends Migration
     {
         Schema::create('pendaftarans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kendaraan_id')->constrained('kendaraans')->onDelete('cascade');
-            $table->date('tanggal_uji'); // ← PASTIKAN INI ADA
-            $table->enum('status', ['menunggu', 'lulus', 'tidak_lulus'])->default('menunggu');
+            $table->foreignId('kendaraan_id')->constrained()->cascadeOnDelete();
+            $table->date('tanggal_daftar');
+            $table->date('jadwal_uji')->nullable();      // Bisa diisi online, bisa null jika offline
+            $table->enum('jalur', ['online', 'offline'])->default('online');
+            $table->enum('status', ['menunggu', 'proses', 'lulus', 'tidak_lulus'])->default('menunggu');
             $table->timestamps();
         });
     }

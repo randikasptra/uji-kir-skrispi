@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('no_plat', 20)->unique();
+            $table->string('nama_pemilik', 100);
+            $table->text('alamat')->nullable();
             $table->string('merk');
             $table->string('jenis');
             $table->year('tahun');
