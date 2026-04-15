@@ -10,7 +10,7 @@
 <body class="bg-gray-100">
 
     <nav class="bg-green-600 text-white p-4 flex justify-between">
-        <h1 class="font-bold">Sistem Uji KIR</h1>
+        <h1 class="font-bold">Sistem Uji KIR</h1> testtt
         <div>
             <span>{{ auth()->user()->name ?? '' }}</span>
             <form method="POST" action="{{ route('logout') }}">

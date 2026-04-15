@@ -41,12 +41,12 @@
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
+                            <button type="submit"
+                                class="w-full text-start block px-4 py-2 text-sm leading-5 text-gray-700
+               hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition
+               duration-150 ease-in-out">
                                 {{ __('Log Out') }}
-                            </x-dropdown-link>
+                            </button>
                         </form>
                     </x-slot>
                 </x-dropdown>
@@ -87,13 +87,44 @@
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
+                    <button type="submit"
+                        class="w-full text-start block ps-3 pe-4 py-2 border-l-4 border-transparent
+               text-base font-medium text-gray-600 hover:text-gray-800 hover:bg-gray-50
+               hover:border-gray-300 focus:outline-none focus:text-gray-800
+               focus:bg-gray-50 focus:border-gray-300 transition duration-150 ease-in-out">
                         {{ __('Log Out') }}
-                    </x-responsive-nav-link>
+                    </button>
                 </form>
+                Revisi AuthenticatedSessionController.php — tambahkan redirect by role setelah login sudah benar, dan pastikan destroy() juga sudah benar:
+
+                php
+                public function destroy(Request $request): RedirectResponse
+                {
+                Auth::guard('web')->logout();
+
+                $request->session()->invalidate();
+
+                $request->session()->regenerateToken();
+
+                return redirect('/'); // ✅ Sudah benar
+                }
+                Pastikan di auth.php route logout menggunakan POST:
+
+                php
+                Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+                ->name('logout');
+                Ringkasan masalah & solusi:
+
+                Bagian Masalah Solusi
+                Dropdown logout <a href> + onclick untuk submit form — rapuh Ganti dengan <button type="submit">
+                        Responsive logout Sama seperti di atas Sama
+                        destroy() controller ✅ Sudah benar Tidak perlu diubah
+                        Route logout Pastikan POST Cek auth.php
+                        Pendekatan <button type="submit"> jauh lebih bersih karena tidak perlu JavaScript sama sekali — form langsung submit saat button diklik.
+
+
+
+                            Ingin diberi tahu
             </div>
         </div>
     </div>
