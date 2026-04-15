@@ -2,11 +2,11 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\SocialAuthController;
-use App\Http\Controllers\Auth\AuthenticatedSessionController;
-use App\Http\Controllers\Operator\OperatorHasilUjiController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\User\UserDashboardController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Operator\OperatorDashboardController;
+use App\Http\Controllers\Operator\OperatorUjiController;
 
 /*
 |--------------------------------------------------------------------------
@@ -35,36 +35,37 @@ Route::middleware(['auth'])->group(function () {
         Route::delete('/', [ProfileController::class, 'destroy'])->name('destroy');
     });
 
-    // USER ROUTES
+    // ==================== USER ROUTES ====================
     Route::middleware(['role:user'])->prefix('user')->name('user.')->group(function () {
         Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
     });
 
-    // OPERATOR ROUTES
+    // ==================== OPERATOR ROUTES ====================
+    // ==================== OPERATOR ROUTES ====================
     Route::middleware(['role:operator'])->prefix('operator')->name('operator.')->group(function () {
-        Route::get('/dashboard', [OperatorHasilUjiController::class, 'dashboard'])->name('dashboard');
-        Route::get('/antrian', [OperatorHasilUjiController::class, 'antrian'])->name('antrian');
-        Route::get('/laporan', [OperatorHasilUjiController::class, 'laporan'])->name('laporan');
+        // Dashboard & Antrian
+        Route::get('/dashboard', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/antrian', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'antrian'])->name('antrian');
+        Route::get('/laporan', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'laporan'])->name('laporan');
 
+        // Proses Uji & OCR
         Route::prefix('uji')->name('uji.')->group(function () {
-            Route::get('/scan', [OperatorHasilUjiController::class, 'scanIndex'])->name('scan');
-            Route::post('/scan/proses', [OperatorHasilUjiController::class, 'prosesOcr'])->name('scan.proses');
-            Route::get('/hasil/{pendaftaran}/create', [OperatorHasilUjiController::class, 'create'])->name('hasil.create');
-            Route::post('/hasil/{pendaftaran}', [OperatorHasilUjiController::class, 'store'])->name('hasil.store');
-            Route::get('/hasil/{id}', [OperatorHasilUjiController::class, 'show'])->name('hasil.show');
+            Route::get('/scan', [App\Http\Controllers\Operator\OperatorUjiController::class, 'scanIndex'])->name('scan');
+            Route::post('/scan/proses', [App\Http\Controllers\Operator\OperatorUjiController::class, 'prosesOcr'])->name('scan.proses');
+            Route::get('/hasil/{pendaftaran}/create', [App\Http\Controllers\Operator\OperatorUjiController::class, 'create'])->name('hasil.create');
+            Route::post('/hasil/{pendaftaran}', [App\Http\Controllers\Operator\OperatorUjiController::class, 'store'])->name('hasil.store');
+            Route::get('/hasil/{id}', [App\Http\Controllers\Operator\OperatorUjiController::class, 'show'])->name('hasil.show');
         });
     });
 
-    // ADMIN ROUTES
+    // ==================== ADMIN ROUTES ====================
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::get('/laporan/harian', [AdminDashboardController::class, 'laporanHarian'])->name('laporan.harian');
         Route::get('/laporan/bulanan', [AdminDashboardController::class, 'laporanBulanan'])->name('laporan.bulanan');
     });
 
-    // ❌ HAPUS BARIS INI — sudah ada di auth.php
-    // Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
-
+    // ==================== TEST OCR ROUTE ====================
     Route::get('/test-ocr', function () {
         try {
             $version = shell_exec('"C:\\Program Files\\Tesseract-OCR\\tesseract.exe" --version');
@@ -75,4 +76,5 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
+// ==================== INCLUDE AUTH ROUTES (LOGIN, REGISTER, LOGOUT, ETC) ====================
 require __DIR__ . '/auth.php';

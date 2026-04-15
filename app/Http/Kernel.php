@@ -35,7 +35,7 @@ class Kernel extends HttpKernel
         ],
 
         'api' => [
-            \Illuminate\Routing\Middleware\ThrottleRequests::class.':api',
+            \Illuminate\Routing\Middleware\ThrottleRequests::class . ':api',
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
         ],
     ];
@@ -46,12 +46,9 @@ class Kernel extends HttpKernel
      * These middleware may be assigned to groups or used individually.
      */
     protected $middlewareAliases = [
-      'auth' => \App\Http\Middleware\Authenticate::class,
-      'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
-      'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-
-      // ✅ Custom SIPANDAKABULAN middleware
-      'role' => \App\Http\Middleware\RoleMiddleware::class,
-];
-
+        'auth' => \App\Http\Middleware\Authenticate::class,
+        'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
+        'role' => \App\Http\Middleware\RoleMiddleware::class, 
+    ];
 }

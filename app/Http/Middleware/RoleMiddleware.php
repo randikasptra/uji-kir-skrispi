@@ -8,16 +8,14 @@ use Illuminate\Support\Facades\Auth;
 
 class RoleMiddleware
 {
-    public function handle(Request $request, Closure $next, ...$roles)
+    public function handle(Request $request, Closure $next, $role)
     {
         if (!Auth::check()) {
-            return redirect()->route('login');
+            return redirect('/login');
         }
 
-        $userRole = Auth::user()->role;
-        
-        if (!in_array($userRole, $roles)) {
-            abort(403, 'Unauthorized access. You need ' . implode(' or ', $roles) . ' role.');
+        if (Auth::user()->role !== $role) {
+            abort(403, 'Unauthorized - Role tidak sesuai');
         }
 
         return $next($request);

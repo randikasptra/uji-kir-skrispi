@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('ocr_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kendaraan_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('kendaraan_id')->nullable()->constrained()->nullOnDelete();
             $table->string('gambar');
             $table->string('hasil_teks');
             $table->timestamps();
-        });;
+        });
     }
 
     /**

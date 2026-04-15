@@ -14,75 +14,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use thiagoalessio\TesseractOCR\TesseractOCR;
 
-class OperatorHasilUjiController extends Controller
+class OperatorUjiController extends Controller
 {
-    /**
-     * Dashboard operator
-     */
-    public function dashboard()
-    {
-        $statistics = [
-            'antrian_hari_ini' => Pendaftaran::whereDate('tanggal_uji', today())
-                ->where('status', 'menunggu')
-                ->count(),
-            'total_uji_hari_ini' => HasilAkhir::whereDate('tanggal_uji', today())->count(),
-            'lulus_hari_ini' => HasilAkhir::whereDate('tanggal_uji', today())
-                ->where('hasil', 'lulus')
-                ->count(),
-            'tidak_lulus_hari_ini' => HasilAkhir::whereDate('tanggal_uji', today())
-                ->where('hasil', 'tidak_lulus')
-                ->count(),
-        ];
-
-        $antrian_terbaru = Pendaftaran::with('kendaraan')
-            ->where('status', 'menunggu')
-            ->orderBy('tanggal_uji', 'asc')
-            ->limit(5)
-            ->get();
-
-        return view('pages.operator.dashboard', compact('statistics', 'antrian_terbaru'));
-    }
-
-    /**
-     * Halaman antrian
-     */
-    public function antrian()
-    {
-        $antrian = Pendaftaran::with('kendaraan')
-            ->where('status', 'menunggu')
-            ->orderBy('tanggal_uji', 'asc')
-            ->paginate(10);
-
-        return view('pages.operator.antrian', compact('antrian'));
-    }
-
-    /**
-     * Halaman laporan
-     */
-    public function laporan(Request $request)
-    {
-        $startDate = $request->get('start_date', now()->startOfMonth());
-        $endDate = $request->get('end_date', now()->endOfMonth());
-
-        $laporan = HasilAkhir::with(['kendaraan', 'operator'])
-            ->whereBetween('tanggal_uji', [$startDate, $endDate])
-            ->orderBy('tanggal_uji', 'desc')
-            ->paginate(15);
-
-        return view('pages.operator.laporan', compact('laporan', 'startDate', 'endDate'));
-    }
-
-    /**
-     * Tampilan scan OCR
-     */
     public function scanIndex()
     {
         return view('pages.operator.scan-ocr');
     }
 
-    /**
-     * Proses OCR
-     */
     public function prosesOcr(Request $request)
     {
         $request->validate([
@@ -94,6 +32,7 @@ class OperatorHasilUjiController extends Controller
 
         try {
             $tesseract = new TesseractOCR($fullPath);
+            $tesseract->executable('C:\\Program Files\\Tesseract-OCR\\tesseract.exe'); // tambah ini
             $tesseract->lang('eng');
             $tesseract->psm(8);
             $hasilOcr = $tesseract->run();
@@ -129,9 +68,6 @@ class OperatorHasilUjiController extends Controller
         return redirect()->route('operator.uji.hasil.create', $pendaftaran->id);
     }
 
-    /**
-     * Form input hasil uji
-     */
     public function create($pendaftaranId)
     {
         $pendaftaran = Pendaftaran::with('kendaraan')->findOrFail($pendaftaranId);
@@ -140,9 +76,6 @@ class OperatorHasilUjiController extends Controller
         return view('pages.operator.input-hasil-uji', compact('pendaftaran', 'masterPengujians'));
     }
 
-    /**
-     * Simpan hasil uji
-     */
     public function store(Request $request, $pendaftaranId)
     {
         $request->validate([
@@ -193,15 +126,12 @@ class OperatorHasilUjiController extends Controller
         return redirect()->route('operator.dashboard')
             ->with('success', "✅ Hasil uji berhasil disimpan! Status: $statusText");
     }
-    
-    /**
-     * Tampilkan hasil uji
-     */
+
     public function show($id)
     {
         $hasilAkhir = HasilAkhir::with(['kendaraan', 'pendaftaran.hasilPengujians.masterPengujian'])
             ->findOrFail($id);
-            
+
         return view('pages.operator.hasil-show', compact('hasilAkhir'));
     }
 }

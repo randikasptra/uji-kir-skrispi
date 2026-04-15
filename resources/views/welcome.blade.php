@@ -17,8 +17,16 @@
 
 <body class="bg-slate-50 text-slate-800 font-sans">
 
+    <!-- Navigation Bar - Role Based -->
+    @php
+    use Illuminate\Support\Facades\Auth;
+    $user = Auth::user();
+    $role = $user ? $user->role : 'guest';
+    @endphp
+
     <nav class="bg-green-700/95 text-white sticky top-0 z-50 shadow-md backdrop-blur-md">
         <div class="container mx-auto flex justify-between items-center p-4">
+            <!-- Logo -->
             <div class="flex items-center space-x-3 group cursor-pointer">
                 <div class="bg-white p-2 rounded-lg text-green-700 group-hover:rotate-12 transition-transform">
                     <i class="fas fa-bus-alt text-xl"></i>
@@ -29,30 +37,92 @@
                 </div>
             </div>
 
-            <div class="flex items-center space-x-8 font-medium">
+            <!-- Menu Links - Sama untuk semua role -->
+            <div class="hidden md:flex items-center space-x-6 font-medium">
                 <a href="#tentang" class="hover:text-green-300 transition-colors">Tentang</a>
                 <a href="#parameter" class="hover:text-green-300 transition-colors">Parameter</a>
                 <a href="#manfaat" class="hover:text-green-300 transition-colors">Manfaat</a>
+            </div>
 
-                @if (Route::has('login'))
-                <div class="flex items-center space-x-4 border-l border-green-600 pl-8">
-                    @auth
-                    <a href="{{ url('/dashboard') }}" class="bg-white text-green-700 px-5 py-2 rounded-full font-bold shadow-sm hover:bg-green-50 transition-all active:scale-95">
-                        Dashboard
-                    </a>
-                    @else
-                    <a href="{{ route('login') }}" class="hover:text-green-300 transition">Masuk</a>
-                    @if (Route::has('register'))
-                    <a href="{{ route('register') }}" class="bg-orange-500 text-white px-5 py-2 rounded-full font-bold shadow-lg hover:bg-orange-600 transition-all active:scale-95">
-                        Daftar
-                    </a>
-                    @endif
-                    @endauth
-                </div>
+            <!-- Tombol berdasarkan Role -->
+            <div class="flex items-center space-x-3">
+
+                {{-- GUEST (Belum Login) --}}
+                @if($role == 'guest')
+                <a href="{{ url('/login') }}"
+                    class="px-4 py-2 rounded-lg font-semibold hover:bg-green-600 transition">
+                    <i class="fas fa-sign-in-alt mr-1"></i> Masuk
+                </a>
+                <a href="{{ url('/register') }}"
+                    class="bg-orange-500 px-5 py-2 rounded-full font-bold shadow-lg hover:bg-orange-600 transition-all active:scale-95">
+                    <i class="fas fa-user-plus mr-1"></i> Daftar
+                </a>
+
+                {{-- USER (Pemilik Kendaraan) --}}
+                @elseif($role == 'user')
+                <a href="{{ url('/user/dashboard') }}"
+                    class="bg-white text-green-700 px-5 py-2 rounded-full font-bold shadow-sm hover:bg-green-50 transition-all flex items-center gap-2">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard User
+                </a>
+                <form method="POST" action="{{ url('/logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Keluar
+                    </button>
+                </form>
+
+                {{-- OPERATOR (Penguji) --}}
+                @elseif($role == 'operator')
+                <a href="{{ url('/operator/dashboard') }}"
+                    class="bg-white text-green-700 px-5 py-2 rounded-full font-bold shadow-sm hover:bg-green-50 transition-all flex items-center gap-2">
+                    <i class="fas fa-clipboard-list"></i> Dashboard Operator
+                </a>
+                <form method="POST" action="{{ url('/logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Keluar
+                    </button>
+                </form>
+
+                {{-- ADMIN --}}
+                @elseif($role == 'admin')
+                <a href="{{ url('/admin/dashboard') }}"
+                    class="bg-white text-green-700 px-5 py-2 rounded-full font-bold shadow-sm hover:bg-green-50 transition-all flex items-center gap-2">
+                    <i class="fas fa-chart-line"></i> Dashboard Admin
+                </a>
+                <form method="POST" action="{{ url('/logout') }}" class="inline">
+                    @csrf
+                    <button type="submit" class="px-4 py-2 rounded-lg font-semibold hover:bg-red-600 transition">
+                        <i class="fas fa-sign-out-alt mr-1"></i> Keluar
+                    </button>
+                </form>
                 @endif
+
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-white focus:outline-none">
+                    <i class="fas fa-bars text-2xl"></i>
+                </button>
             </div>
         </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-green-800 px-4 pb-4">
+            <a href="#tentang" class="block py-2 hover:text-green-300">Tentang</a>
+            <a href="#parameter" class="block py-2 hover:text-green-300">Parameter</a>
+            <a href="#manfaat" class="block py-2 hover:text-green-300">Manfaat</a>
+        </div>
     </nav>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-button')?.addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
 
     <section class="relative bg-green-900 text-white py-24 overflow-hidden">
         <div class="absolute inset-0 opacity-10">

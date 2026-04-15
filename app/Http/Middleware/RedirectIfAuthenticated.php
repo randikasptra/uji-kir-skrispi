@@ -11,7 +11,13 @@ class RedirectIfAuthenticated
     public function handle(Request $request, Closure $next, ...$guards)
     {
         if (Auth::check()) {
-            return redirect('/');
+            // Redirect based on role
+            $user = Auth::user();
+            return redirect()->to(match($user->role) {
+                'admin' => '/admin/dashboard',
+                'operator' => '/operator/dashboard',
+                default => '/user/dashboard',
+            });
         }
 
         return $next($request);
