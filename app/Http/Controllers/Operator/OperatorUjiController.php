@@ -3,135 +3,83 @@
 namespace App\Http\Controllers\Operator;
 
 use App\Http\Controllers\Controller;
-use App\Models\Kendaraan;
-use App\Models\MasterPengujian;
-use App\Models\HasilPengujian;
-use App\Models\HasilAkhir;
-use App\Models\OcrLog;
 use App\Models\Pendaftaran;
+use App\Models\HasilAkhir;
+use App\Models\HasilPengujian;
+use App\Models\MasterPengujian;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use thiagoalessio\TesseractOCR\TesseractOCR;
+use Illuminate\Support\Facades\DB;
 
 class OperatorUjiController extends Controller
 {
-    public function scanIndex()
+    // Form input hasil uji
+    public function create(Pendaftaran $pendaftaran)
     {
-        return view('pages.operator.scan-ocr');
+        // Pastikan status disetujui
+        abort_if($pendaftaran->status !== 'disetujui', 403, 'Pendaftaran belum disetujui.');
+
+        $masterPengujians = MasterPengujian::all();
+        $pendaftaran->load('kendaraan');
+
+        // Update status jadi proses
+        $pendaftaran->update(['status' => 'proses']);
+
+        return view('pages.operator.uji.create', compact('pendaftaran', 'masterPengujians'));
     }
 
-    public function prosesOcr(Request $request)
+    // Simpan hasil uji
+    public function store(Request $request, Pendaftaran $pendaftaran)
     {
         $request->validate([
-            'foto_kendaraan' => 'required|image|mimes:jpg,jpeg,png|max:5120',
+            'hasil_pengujian'               => 'required|array',
+            'hasil_pengujian.*.nilai'        => 'nullable|numeric',
+            'hasil_pengujian.*.keterangan'   => 'nullable|string|max:255',
+            'hasil_pengujian.*.status'       => 'required|in:lulus,tidak_lulus',
+            'hasil'                          => 'required|in:lulus,tidak_lulus',
+            'catatan'                        => 'nullable|string|max:500',
         ]);
 
-        $path = $request->file('foto_kendaraan')->store('ocr', 'public');
-        $fullPath = storage_path('app/public/' . $path);
+        DB::transaction(function () use ($request, $pendaftaran) {
 
-        try {
-            $tesseract = new TesseractOCR($fullPath);
-            $tesseract->executable('C:\\Program Files\\Tesseract-OCR\\tesseract.exe'); // tambah ini
-            $tesseract->lang('eng');
-            $tesseract->psm(8);
-            $hasilOcr = $tesseract->run();
-            $platResult = strtoupper(preg_replace('/[^A-Z0-9]/', '', $hasilOcr));
-        } catch (\Exception $e) {
-            return back()->with('error', 'Gagal proses OCR: ' . $e->getMessage());
-        }
-
-        $kendaraan = Kendaraan::where('no_plat', 'LIKE', '%' . $platResult . '%')->first();
-
-        OcrLog::create([
-            'kendaraan_id' => $kendaraan?->id,
-            'gambar'       => $path,
-            'hasil_text'   => $platResult,
-        ]);
-
-        if (!$kendaraan) {
-            return redirect()->route('operator.uji.scan')
-                ->with('warning', "Plat '$platResult' tidak ditemukan. Coba input manual.")
-                ->with('plat_ocr', $platResult);
-        }
-
-        $pendaftaran = Pendaftaran::where('kendaraan_id', $kendaraan->id)
-            ->where('status', 'menunggu')
-            ->latest()
-            ->first();
-
-        if (!$pendaftaran) {
-            return redirect()->route('operator.uji.scan')
-                ->with('warning', "Kendaraan ditemukan tapi tidak ada jadwal uji aktif.");
-        }
-
-        return redirect()->route('operator.uji.hasil.create', $pendaftaran->id);
-    }
-
-    public function create($pendaftaranId)
-    {
-        $pendaftaran = Pendaftaran::with('kendaraan')->findOrFail($pendaftaranId);
-        $masterPengujians = MasterPengujian::all();
-
-        return view('pages.operator.input-hasil-uji', compact('pendaftaran', 'masterPengujians'));
-    }
-
-    public function store(Request $request, $pendaftaranId)
-    {
-        $request->validate([
-            'hasil' => 'required|array',
-            'hasil.*.nilai' => 'required|numeric',
-            'hasil.*.keterangan' => 'nullable|string',
-        ]);
-
-        $pendaftaran = Pendaftaran::findOrFail($pendaftaranId);
-        $masterPengujians = MasterPengujian::all();
-        $adaGagal = false;
-
-        foreach ($request->hasil as $pengujianId => $data) {
-            HasilPengujian::updateOrCreate(
-                [
-                    'pendaftaran_id' => $pendaftaran->id,
-                    'pengujian_id'   => $pengujianId,
-                ],
-                [
-                    'nilai'      => $data['nilai'],
-                    'keterangan' => $data['keterangan'] ?? null,
-                ]
-            );
-
-            $master = $masterPengujians->firstWhere('id', $pengujianId);
-            if ($master && $master->batas_minimum !== null) {
-                if ($data['nilai'] < $master->batas_minimum) {
-                    $adaGagal = true;
-                }
+            // Simpan tiap item pengujian
+            foreach ($request->hasil_pengujian as $masterId => $item) {
+                HasilPengujian::create([
+                    'pendaftaran_id'     => $pendaftaran->id,
+                    'master_pengujian_id' => $masterId,
+                    'nilai'              => $item['nilai'] ?? null,
+                    'keterangan'         => $item['keterangan'] ?? null,
+                    'status'             => $item['status'],
+                ]);
             }
-        }
 
-        $hasilAkhir = HasilAkhir::updateOrCreate(
-            ['pendaftaran_id' => $pendaftaran->id],
-            [
-                'kendaraan_id' => $pendaftaran->kendaraan_id,
-                'operator_id'  => Auth::id(),
-                'tanggal_uji'  => now(),
-                'hasil'        => $adaGagal ? 'tidak_lulus' : 'lulus',
-                'catatan'      => $request->catatan_akhir,
-            ]
-        );
+            // Simpan hasil akhir
+            HasilAkhir::create([
+                'pendaftaran_id' => $pendaftaran->id,
+                'kendaraan_id'   => $pendaftaran->kendaraan_id,
+                'operator_id'    => Auth::id(),
+                'tanggal_uji'    => now(),
+                'hasil'          => $request->hasil,
+                'catatan'        => $request->catatan,
+            ]);
 
-        $pendaftaran->update(['status' => $adaGagal ? 'tidak_lulus' : 'lulus']);
+            // Update status pendaftaran
+            $pendaftaran->update(['status' => $request->hasil]);
+        });
 
-        $statusText = $adaGagal ? 'TIDAK LULUS' : 'LULUS';
-
-        return redirect()->route('operator.dashboard')
-            ->with('success', "✅ Hasil uji berhasil disimpan! Status: $statusText");
+        return redirect()->route('operator.antrian')
+            ->with('success', 'Hasil uji berhasil disimpan.');
     }
 
+    // Detail hasil uji
     public function show($id)
     {
-        $hasilAkhir = HasilAkhir::with(['kendaraan', 'pendaftaran.hasilPengujians.masterPengujian'])
+        $hasil = HasilAkhir::with([
+            'kendaraan',
+            'pendaftaran.hasilPengujians.masterPengujian'
+        ])
             ->findOrFail($id);
 
-        return view('pages.operator.hasil-show', compact('hasilAkhir'));
+        return view('pages.operator.uji.show', compact('hasil'));
     }
 }

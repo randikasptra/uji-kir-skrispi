@@ -1,5 +1,4 @@
 <?php
-// app/Models/MasterPengujian.php
 
 namespace App\Models;
 
@@ -18,6 +17,6 @@ class MasterPengujian extends Model
 
     public function hasilPengujians()
     {
-        return $this->hasMany(HasilPengujian::class, 'pengujian_id');
+        return $this->hasMany(HasilPengujian::class);
     }
 }

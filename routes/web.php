@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\SocialAuthController;
-use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\User\UserDashboardController;
 use App\Http\Controllers\User\PendaftaranController;
 use App\Http\Controllers\User\KendaraanController;
@@ -60,18 +59,14 @@ Route::middleware(['auth'])->group(function () {
     // ==================== OPERATOR ROUTES ====================
     Route::middleware(['role:operator'])->prefix('operator')->name('operator.')->group(function () {
 
-        // Dashboard & Antrian
         Route::get('/dashboard', [OperatorDashboardController::class, 'dashboard'])->name('dashboard');
-        Route::get('/antrian', [OperatorDashboardController::class, 'antrian'])->name('antrian');
-        Route::get('/laporan', [OperatorDashboardController::class, 'laporan'])->name('laporan');
+        Route::get('/antrian',   [OperatorDashboardController::class, 'antrian'])->name('antrian');
+        Route::get('/laporan',   [OperatorDashboardController::class, 'laporan'])->name('laporan');
 
-        // Proses Uji & OCR
         Route::prefix('uji')->name('uji.')->group(function () {
-            Route::get('/scan', [OperatorUjiController::class, 'scanIndex'])->name('scan');
-            Route::post('/scan/proses', [OperatorUjiController::class, 'prosesOcr'])->name('scan.proses');
-            Route::get('/hasil/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('hasil.create');
-            Route::post('/hasil/{pendaftaran}', [OperatorUjiController::class, 'store'])->name('hasil.store');
-            Route::get('/hasil/{id}', [OperatorUjiController::class, 'show'])->name('hasil.show');
+            Route::get('/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('create');
+            Route::post('/{pendaftaran}',       [OperatorUjiController::class, 'store'])->name('store');
+            Route::get('/hasil/{id}',           [OperatorUjiController::class, 'show'])->name('show');
         });
     });
 

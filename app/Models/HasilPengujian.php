@@ -1,4 +1,5 @@
 <?php
+// App\Models\HasilPengujian.php
 
 namespace App\Models;
 
@@ -6,13 +7,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class HasilPengujian extends Model
 {
-    //
     protected $fillable = [
         'pendaftaran_id',
-        'pengujian_id',
+        'master_pengujian_id',
         'nilai',
         'keterangan',
-        'status'
+        'status',
     ];
 
     public function pendaftaran()
@@ -20,8 +20,8 @@ class HasilPengujian extends Model
         return $this->belongsTo(Pendaftaran::class);
     }
 
-    public function pengujian()
+    public function masterPengujian()
     {
-        return $this->belongsTo(Pengujian::class);
+        return $this->belongsTo(MasterPengujian::class);
     }
 }

@@ -1,88 +1,120 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Operator Dashboard - Uji KIR</title>
+    <title>{{ $title ?? 'Operator | Sistem Uji KIR' }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+    </style>
 </head>
-<body class="bg-gray-100">
-    
-    <!-- Navbar Operator -->
-    <nav class="bg-green-700 text-white shadow-lg">
-        <div class="container mx-auto px-4">
-            <div class="flex justify-between items-center py-3">
-                <div class="flex items-center space-x-3">
-                    <i class="fas fa-clipboard-list text-2xl"></i>
-                    <div>
-                        <h1 class="font-bold text-lg">Uji KIR Digital</h1>
-                        <p class="text-xs opacity-80">Operator Panel</p>
+
+<body class="bg-slate-50">
+
+    <div class="flex min-h-screen">
+
+        {{-- SIDEBAR --}}
+        <aside class="w-64 bg-blue-900 text-white flex flex-col fixed h-full z-20">
+
+            {{-- Logo --}}
+            <div class="px-6 py-5 border-b border-blue-800">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-truck-fast text-xl"></i>
+                    <span class="font-extrabold text-lg">KIR<span class="italic">Digital</span></span>
+                </div>
+                <p class="text-blue-300 text-xs mt-1">Panel Operator</p>
+            </div>
+
+            {{-- Nav --}}
+            <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto">
+
+                <a href="{{ route('operator.dashboard') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                   {{ request()->routeIs('operator.dashboard') ? 'bg-blue-700 text-white' : 'text-blue-100 hover:bg-blue-800' }}">
+                    <i class="fas fa-chart-pie w-4 text-center"></i>
+                    Dashboard
+                </a>
+
+                <a href="{{ route('operator.antrian') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                   {{ request()->routeIs('operator.antrian') ? 'bg-blue-700 text-white' : 'text-blue-100 hover:bg-blue-800' }}">
+                    <i class="fas fa-list-ol w-4 text-center"></i>
+                    Antrian Uji
+                    @php
+                    $antrianCount = \App\Models\Pendaftaran::where('status','disetujui')->count();
+                    @endphp
+                    @if($antrianCount > 0)
+                    <span class="ml-auto bg-yellow-400 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full">
+                        {{ $antrianCount }}
+                    </span>
+                    @endif
+                </a>
+
+                <a href="{{ route('operator.laporan') }}"
+                    class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition
+                   {{ request()->routeIs('operator.laporan') ? 'bg-blue-700 text-white' : 'text-blue-100 hover:bg-blue-800' }}">
+                    <i class="fas fa-history w-4 text-center"></i>
+                    Riwayat Uji
+                </a>
+
+            </nav>
+
+            {{-- User info + logout --}}
+            <div class="px-4 py-4 border-t border-blue-800">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-700 flex items-center justify-center">
+                        <i class="fas fa-user-cog text-sm"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-semibold text-white truncate">{{ auth()->user()->name }}</p>
+                        <p class="text-xs text-blue-300">Operator</p>
                     </div>
                 </div>
-                
-                <div class="flex items-center space-x-4">
-                    <span class="text-sm">
-                        <i class="fas fa-user mr-1"></i> {{ Auth::user()->name }}
-                    </span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit" class="bg-red-600 px-3 py-1 rounded text-sm hover:bg-red-700">
-                            <i class="fas fa-sign-out-alt mr-1"></i> Logout
-                        </button>
-                    </form>
-                </div>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit"
+                        class="w-full flex items-center gap-2 px-3 py-2 text-sm text-blue-200 hover:bg-blue-800 rounded-xl transition">
+                        <i class="fas fa-sign-out-alt w-4 text-center"></i>
+                        Logout
+                    </button>
+                </form>
             </div>
-        </div>
-    </nav>
 
-    <!-- Sidebar + Content -->
-    <div class="flex min-h-screen">
-        <!-- Sidebar -->
-        <aside class="w-64 bg-white shadow-md min-h-screen">
-            <nav class="mt-5">
-                <a href="{{ route('operator.dashboard') }}" class="flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-700 transition {{ request()->routeIs('operator.dashboard') ? 'bg-green-50 text-green-700 border-r-4 border-green-700' : '' }}">
-                    <i class="fas fa-tachometer-alt w-5"></i>
-                    <span class="mx-3">Dashboard</span>
-                </a>
-                <a href="{{ route('operator.antrian') }}" class="flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-700 transition {{ request()->routeIs('operator.antrian') ? 'bg-green-50 text-green-700 border-r-4 border-green-700' : '' }}">
-                    <i class="fas fa-users w-5"></i>
-                    <span class="mx-3">Antrian Uji</span>
-                </a>
-                <a href="{{ route('operator.uji.scan') }}" class="flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-700 transition {{ request()->routeIs('operator.uji.scan') ? 'bg-green-50 text-green-700 border-r-4 border-green-700' : '' }}">
-                    <i class="fas fa-camera w-5"></i>
-                    <span class="mx-3">Scan OCR</span>
-                </a>
-                <a href="{{ route('operator.laporan') }}" class="flex items-center px-6 py-3 text-gray-700 hover:bg-green-50 hover:text-green-700 transition {{ request()->routeIs('operator.laporan') ? 'bg-green-50 text-green-700 border-r-4 border-green-700' : '' }}">
-                    <i class="fas fa-chart-line w-5"></i>
-                    <span class="mx-3">Laporan</span>
-                </a>
-            </nav>
         </aside>
 
-        <!-- Main Content -->
-        <main class="flex-1 p-6">
-            @if(session('success'))
-                <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-4 rounded">
-                    {{ session('success') }}
-                </div>
-            @endif
+        {{-- MAIN --}}
+        <div class="flex-1 ml-64 flex flex-col min-h-screen">
 
-            @if(session('error'))
-                <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-4 rounded">
-                    {{ session('error') }}
+            <header class="bg-white border-b border-slate-200 px-6 py-4 sticky top-0 z-10">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="font-bold text-slate-800 text-lg">@yield('page-title', 'Dashboard')</h1>
+                        <p class="text-slate-400 text-xs mt-0.5">@yield('page-subtitle', '')</p>
+                    </div>
+                    <div class="flex items-center gap-2 text-sm text-slate-500">
+                        <i class="fas fa-calendar-alt text-blue-500"></i>
+                        {{ now()->format('d F Y') }}
+                    </div>
                 </div>
-            @endif
+            </header>
 
-            @if(session('warning'))
-                <div class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 mb-4 rounded">
-                    {{ session('warning') }}
-                </div>
-            @endif
+            <main class="flex-1 p-6">
+                @yield('content')
+            </main>
 
-            @yield('content')
-        </main>
+            <footer class="bg-white border-t border-slate-100 px-6 py-3 text-center text-xs text-slate-400">
+                Sistem Uji KIR Digital — Dinas Perhubungan Kota Tasikmalaya &copy; {{ date('Y') }}
+            </footer>
+
+        </div>
     </div>
 
 </body>
+
 </html>
