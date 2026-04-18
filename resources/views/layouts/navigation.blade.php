@@ -13,37 +13,49 @@
                 <!-- Navigation Links - Dynamic berdasarkan Role -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
                     @auth
-                        @php
-                            $userRole = Auth::user()->role;
-                        @endphp
+                    @php
+                    $userRole = Auth::user()->role;
+                    @endphp
 
-                        @if($userRole == 'admin')
-                            <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                                {{ __('Dashboard') }}
-                            </x-nav-link>
-                            <x-nav-link :href="route('admin.laporan.harian')" :active="request()->routeIs('admin.laporan.*')">
-                                {{ __('Laporan') }}
-                            </x-nav-link>
+                    @if($userRole == 'admin')
+                    <x-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                        {{ __('Dashboard') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('admin.laporan.harian')" :active="request()->routeIs('admin.laporan.*')">
+                        {{ __('Laporan') }}
+                    </x-nav-link>
 
-                        @elseif($userRole == 'operator')
-                            <x-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
-                                {{ __('Dashboard') }}
-                            </x-nav-link>
-                            <x-nav-link :href="route('operator.antrian')" :active="request()->routeIs('operator.antrian')">
-                                {{ __('Antrian Uji') }}
-                            </x-nav-link>
-                            <x-nav-link :href="route('operator.uji.scan')" :active="request()->routeIs('operator.uji.scan')">
-                                {{ __('Scan OCR') }}
-                            </x-nav-link>
-                            <x-nav-link :href="route('operator.laporan')" :active="request()->routeIs('operator.laporan')">
-                                {{ __('Riwayat Uji') }}
-                            </x-nav-link>
+                    <x-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
+                        Dashboard
+                    </x-nav-link>
 
-                        @else
-                            <x-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
-                                {{ __('Dashboard') }}
-                            </x-nav-link>
-                        @endif
+                    <x-nav-link :href="route('user.kendaraan.index')" :active="request()->routeIs('user.kendaraan.*')">
+                        Kendaraan
+                    </x-nav-link>
+
+                    <x-nav-link :href="route('user.pendaftaran.index')" :active="request()->routeIs('user.pendaftaran.*')">
+                        Pendaftaran
+                    </x-nav-link>
+
+                    @elseif($userRole == 'operator')
+                    <x-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
+                        {{ __('Dashboard') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('operator.antrian')" :active="request()->routeIs('operator.antrian')">
+                        {{ __('Antrian Uji') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('operator.uji.scan')" :active="request()->routeIs('operator.uji.scan')">
+                        {{ __('Scan OCR') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('operator.laporan')" :active="request()->routeIs('operator.laporan')">
+                        {{ __('Riwayat Uji') }}
+                    </x-nav-link>
+
+                    @else
+                    <x-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
+                        {{ __('Dashboard') }}
+                    </x-nav-link>
+                    @endif
                     @endauth
                 </div>
             </div>
@@ -100,37 +112,37 @@
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
             @auth
-                @php
-                    $userRole = Auth::user()->role;
-                @endphp
+            @php
+            $userRole = Auth::user()->role;
+            @endphp
 
-                @if($userRole == 'admin')
-                    <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('admin.laporan.harian')" :active="request()->routeIs('admin.laporan.*')">
-                        {{ __('Laporan') }}
-                    </x-responsive-nav-link>
+            @if($userRole == 'admin')
+            <x-responsive-nav-link :href="route('admin.dashboard')" :active="request()->routeIs('admin.dashboard')">
+                {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('admin.laporan.harian')" :active="request()->routeIs('admin.laporan.*')">
+                {{ __('Laporan') }}
+            </x-responsive-nav-link>
 
-                @elseif($userRole == 'operator')
-                    <x-responsive-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('operator.antrian')" :active="request()->routeIs('operator.antrian')">
-                        {{ __('Antrian Uji') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('operator.uji.scan')" :active="request()->routeIs('operator.uji.scan')">
-                        {{ __('Scan OCR') }}
-                    </x-responsive-nav-link>
-                    <x-responsive-nav-link :href="route('operator.laporan')" :active="request()->routeIs('operator.laporan')">
-                        {{ __('Riwayat Uji') }}
-                    </x-responsive-nav-link>
+            @elseif($userRole == 'operator')
+            <x-responsive-nav-link :href="route('operator.dashboard')" :active="request()->routeIs('operator.dashboard')">
+                {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('operator.antrian')" :active="request()->routeIs('operator.antrian')">
+                {{ __('Antrian Uji') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('operator.uji.scan')" :active="request()->routeIs('operator.uji.scan')">
+                {{ __('Scan OCR') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('operator.laporan')" :active="request()->routeIs('operator.laporan')">
+                {{ __('Riwayat Uji') }}
+            </x-responsive-nav-link>
 
-                @else
-                    <x-responsive-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-responsive-nav-link>
-                @endif
+            @else
+            <x-responsive-nav-link :href="route('user.dashboard')" :active="request()->routeIs('user.dashboard')">
+                {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            @endif
             @endauth
         </div>
 

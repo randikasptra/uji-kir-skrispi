@@ -11,18 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 6. create_hasil_pengujians_table.php ✏️ Ganti pengujian_id → master_pengujian_id
         Schema::create('hasil_pengujians', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pendaftaran_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('pengujian_id')->constrained()->cascadeOnDelete();
-
-            $table->integer('nilai')->nullable();
+            $table->foreignId('master_pengujian_id')->constrained('master_pengujians')->cascadeOnDelete();
+            $table->float('nilai')->nullable();
             $table->text('keterangan')->nullable();
             $table->enum('status', ['lulus', 'tidak_lulus']);
-
-            // optional (kalau mau level pro 🔥)
-            // $table->foreignId('operator_id')->nullable()->constrained('users')->nullOnDelete();
-
             $table->timestamps();
         });
     }

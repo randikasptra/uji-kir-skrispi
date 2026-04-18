@@ -5,32 +5,46 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\Kendaraan;
 use App\Models\Pendaftaran;
-use App\Models\HasilAkhir;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class UserDashboardController extends Controller
 {
     public function index()
     {
-        $user = Auth::user();
-        
-        $kendaraan = Kendaraan::where('nama_pemilik', 'LIKE', '%' . $user->name . '%')->get();
-        
+        $userId = Auth::id();
+
+        // Statistik
         $statistics = [
-            'total_kendaraan' => $kendaraan->count(),
-            'pendaftaran_aktif' => Pendaftaran::whereIn('kendaraan_id', $kendaraan->pluck('id'))
-                ->where('status', 'menunggu')
+            'total_kendaraan' => Kendaraan::where('user_id', $userId)->count(),
+
+            'pendaftaran_aktif' => Pendaftaran::whereHas(
+                'kendaraan',
+                fn($q) =>
+                $q->where('user_id', $userId)
+            )
+                ->whereIn('status', ['menunggu', 'disetujui', 'proses'])
                 ->count(),
-            'riwayat_ujian' => HasilAkhir::whereIn('kendaraan_id', $kendaraan->pluck('id'))->count(),
+
+            'riwayat_ujian' => Pendaftaran::whereHas(
+                'kendaraan',
+                fn($q) =>
+                $q->where('user_id', $userId)
+            )
+                ->whereIn('status', ['lulus', 'tidak_lulus'])
+                ->count(),
         ];
 
-        $riwayat_terbaru = HasilAkhir::with(['kendaraan'])
-            ->whereIn('kendaraan_id', $kendaraan->pluck('id'))
-            ->orderBy('created_at', 'desc')
-            ->limit(5)
+        // 5 riwayat terbaru
+        $riwayat_terbaru = Pendaftaran::whereHas(
+            'kendaraan',
+            fn($q) =>
+            $q->where('user_id', $userId)
+        )
+            ->with('kendaraan')
+            ->latest()
+            ->take(5)
             ->get();
 
-        return view('pages.user.dashboard', compact('statistics', 'riwayat_terbaru', 'kendaraan'));
+        return view('pages.user.dashboard', compact('statistics', 'riwayat_terbaru'));
     }
 }

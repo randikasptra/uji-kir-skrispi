@@ -4,9 +4,16 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\SocialAuthController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\User\UserDashboardController;
+use App\Http\Controllers\User\PendaftaranController;
+use App\Http\Controllers\User\KendaraanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\OperatorUjiController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\AdminPendaftaranController;
+use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\AdminKendaraanController;
+use App\Http\Controllers\Admin\AdminMasterPengujianController;
 
 /*
 |--------------------------------------------------------------------------
@@ -37,31 +44,67 @@ Route::middleware(['auth'])->group(function () {
 
     // ==================== USER ROUTES ====================
     Route::middleware(['role:user'])->prefix('user')->name('user.')->group(function () {
-        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
-    });
 
-    // ==================== OPERATOR ROUTES ====================
+        Route::get('/dashboard', [UserDashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('kendaraan', KendaraanController::class);
+
+        Route::prefix('pendaftaran')->name('pendaftaran.')->group(function () {
+            Route::get('/',                    [PendaftaranController::class, 'index'])->name('index');
+            Route::get('/create',              [PendaftaranController::class, 'create'])->name('create');
+            Route::get('/{kendaraan_id}/form', [PendaftaranController::class, 'form'])->name('form');
+            Route::post('/',                   [PendaftaranController::class, 'store'])->name('store');
+            Route::get('/{id}',                [PendaftaranController::class, 'show'])->name('show');
+        });
+    });
     // ==================== OPERATOR ROUTES ====================
     Route::middleware(['role:operator'])->prefix('operator')->name('operator.')->group(function () {
+
         // Dashboard & Antrian
-        Route::get('/dashboard', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'dashboard'])->name('dashboard');
-        Route::get('/antrian', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'antrian'])->name('antrian');
-        Route::get('/laporan', [App\Http\Controllers\Operator\OperatorDashboardController::class, 'laporan'])->name('laporan');
+        Route::get('/dashboard', [OperatorDashboardController::class, 'dashboard'])->name('dashboard');
+        Route::get('/antrian', [OperatorDashboardController::class, 'antrian'])->name('antrian');
+        Route::get('/laporan', [OperatorDashboardController::class, 'laporan'])->name('laporan');
 
         // Proses Uji & OCR
         Route::prefix('uji')->name('uji.')->group(function () {
-            Route::get('/scan', [App\Http\Controllers\Operator\OperatorUjiController::class, 'scanIndex'])->name('scan');
-            Route::post('/scan/proses', [App\Http\Controllers\Operator\OperatorUjiController::class, 'prosesOcr'])->name('scan.proses');
-            Route::get('/hasil/{pendaftaran}/create', [App\Http\Controllers\Operator\OperatorUjiController::class, 'create'])->name('hasil.create');
-            Route::post('/hasil/{pendaftaran}', [App\Http\Controllers\Operator\OperatorUjiController::class, 'store'])->name('hasil.store');
-            Route::get('/hasil/{id}', [App\Http\Controllers\Operator\OperatorUjiController::class, 'show'])->name('hasil.show');
+            Route::get('/scan', [OperatorUjiController::class, 'scanIndex'])->name('scan');
+            Route::post('/scan/proses', [OperatorUjiController::class, 'prosesOcr'])->name('scan.proses');
+            Route::get('/hasil/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('hasil.create');
+            Route::post('/hasil/{pendaftaran}', [OperatorUjiController::class, 'store'])->name('hasil.store');
+            Route::get('/hasil/{id}', [OperatorUjiController::class, 'show'])->name('hasil.show');
         });
     });
 
-    // ==================== ADMIN ROUTES ====================
+    // ==================== Admin ROUTES ====================
     Route::middleware(['role:admin'])->prefix('admin')->name('admin.')->group(function () {
+
+        // Dashboard
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/laporan/harian', [AdminDashboardController::class, 'laporanHarian'])->name('laporan.harian');
+
+        // Pendaftaran — fitur utama admin
+        Route::prefix('pendaftaran')->name('pendaftaran.')->group(function () {
+            Route::get('/',            [AdminPendaftaranController::class, 'index'])->name('index');
+            Route::get('/{id}',        [AdminPendaftaranController::class, 'show'])->name('show');
+            Route::post('/{id}/approve', [AdminPendaftaranController::class, 'approve'])->name('approve');
+            Route::post('/{id}/tolak',   [AdminPendaftaranController::class, 'tolak'])->name('tolak');
+        });
+
+        // User management
+        Route::prefix('users')->name('users.')->group(function () {
+            Route::get('/',          [AdminUserController::class, 'index'])->name('index');
+            Route::get('/{id}',      [AdminUserController::class, 'show'])->name('show');
+            Route::patch('/{id}/role', [AdminUserController::class, 'updateRole'])->name('updateRole');
+        });
+
+        // Kendaraan
+        Route::get('/kendaraan',     [AdminKendaraanController::class, 'index'])->name('kendaraan.index');
+        Route::get('/kendaraan/{id}', [AdminKendaraanController::class, 'show'])->name('kendaraan.show');
+
+        // Master Pengujian
+        Route::resource('master-pengujian', AdminMasterPengujianController::class);
+
+        // Laporan
+        Route::get('/laporan/harian',  [AdminDashboardController::class, 'laporanHarian'])->name('laporan.harian');
         Route::get('/laporan/bulanan', [AdminDashboardController::class, 'laporanBulanan'])->name('laporan.bulanan');
     });
 

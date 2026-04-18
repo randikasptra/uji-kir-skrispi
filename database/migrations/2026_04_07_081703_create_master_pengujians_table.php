@@ -11,10 +11,28 @@ return new class extends Migration
     {
         Schema::create('master_pengujians', function (Blueprint $table) {
             $table->id();
-            $table->string('nama_pengujian');
+
+            $table->string('nama_pengujian'); // contoh: Emisi, Kaca Film, Rem
+
+            $table->string('parameter_detail')->nullable();
+            // contoh: kaca depan, HC, CO, dll
+
             $table->float('batas_minimum')->nullable();
-            $table->string('satuan')->nullable();   // %, dB, mm, dll
-            $table->string('keterangan')->nullable(); // info tambahan
+            $table->float('batas_maksimum')->nullable();
+
+            $table->string('satuan')->nullable(); // %, dB, mm
+
+            $table->string('kategori_kendaraan')->nullable();
+            // penumpang, barang, bus
+
+            $table->string('bahan_bakar')->nullable();
+            // bensin, diesel
+
+            $table->year('tahun_dari')->nullable();
+            $table->year('tahun_sampai')->nullable();
+
+            $table->text('keterangan')->nullable();
+
             $table->timestamps();
         });
     }

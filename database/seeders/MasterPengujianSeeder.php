@@ -1,5 +1,4 @@
 <?php
-// database/seeders/MasterPengujianSeeder.php
 
 namespace Database\Seeders;
 
@@ -10,64 +9,141 @@ class MasterPengujianSeeder extends Seeder
 {
     public function run(): void
     {
-        $items = [
+        $data = [
+
+            // ✅ KACA FILM
             [
                 'nama_pengujian' => 'Kaca Film',
-                'batas_minimum'  => 60,
-                'satuan'         => '%',
-                'keterangan'     => 'Bagian samping min 60%, depan & belakang min 70%',
+                'parameter_detail' => 'Samping',
+                'batas_minimum' => 60,
+                'batas_maksimum' => null,
+                'satuan' => '%',
             ],
             [
-                'nama_pengujian' => 'Kebisingan Suara Klakson & Knalpot',
-                'batas_minimum'  => 88,
-                'satuan'         => 'dB',
-                'keterangan'     => 'Minimal 88dB, maksimal 118dB, diukur jarak 2m',
+                'nama_pengujian' => 'Kaca Film',
+                'parameter_detail' => 'Depan & Belakang',
+                'batas_minimum' => 70,
+                'batas_maksimum' => null,
+                'satuan' => '%',
+            ],
+
+            // ✅ KLAKSON
+            [
+                'nama_pengujian' => 'Klakson',
+                'parameter_detail' => null,
+                'batas_minimum' => 83,
+                'batas_maksimum' => 118,
+                'satuan' => 'dB',
+            ],
+
+            // ✅ KEDALAMAN BAN
+            [
+                'nama_pengujian' => 'Kedalaman Ban',
+                'parameter_detail' => 'TWI',
+                'batas_minimum' => 1,
+                'batas_maksimum' => null,
+                'satuan' => 'mm',
+            ],
+
+            // ✅ EMISI DIESEL
+            [
+                'nama_pengujian' => 'Emisi',
+                'parameter_detail' => 'Opasitas',
+                'batas_minimum' => null,
+                'batas_maksimum' => 65,
+                'satuan' => '%',
+                'bahan_bakar' => 'diesel',
+                'tahun_sampai' => 2009,
             ],
             [
-                'nama_pengujian' => 'Kedalaman Alur Ban',
-                'batas_minimum'  => 1,
-                'satuan'         => 'mm',
-                'keterangan'     => 'Minimal 1mm, diukur pada titik TWI',
+                'nama_pengujian' => 'Emisi',
+                'parameter_detail' => 'Opasitas',
+                'batas_minimum' => null,
+                'batas_maksimum' => 40,
+                'satuan' => '%',
+                'bahan_bakar' => 'diesel',
+                'tahun_dari' => 2010,
+                'tahun_sampai' => 2021,
             ],
             [
-                'nama_pengujian' => 'Emisi Gas Buang',
-                'batas_minimum'  => null,
-                'satuan'         => '%',
-                'keterangan'     => 'Diesel: maks 65% (< 2010), 40% (2010-2021), 30% (>2021)',
+                'nama_pengujian' => 'Emisi',
+                'parameter_detail' => 'Opasitas',
+                'batas_minimum' => null,
+                'batas_maksimum' => 30,
+                'satuan' => '%',
+                'bahan_bakar' => 'diesel',
+                'tahun_dari' => 2022,
+            ],
+
+            // ✅ KINSUP
+            [
+                'nama_pengujian' => 'Kinsup Roda Depan',
+                'parameter_detail' => null,
+                'batas_minimum' => -5,
+                'batas_maksimum' => 5,
+                'satuan' => 'mm/m',
+            ],
+
+            // ✅ REM UTAMA
+            [
+                'nama_pengujian' => 'Rem Utama',
+                'parameter_detail' => null,
+                'batas_minimum' => 60,
+                'batas_maksimum' => null,
+                'satuan' => '%',
+                'kategori_kendaraan' => 'penumpang',
+                'keterangan' => 'F < 500N',
             ],
             [
-                'nama_pengujian' => 'Kincup Roda Depan (Side Slip)',
-                'batas_minimum'  => -5,
-                'satuan'         => 'mm/m',
-                'keterangan'     => 'Toleransi -5mm/m kiri s/d +5mm/m kanan, kecepatan 5 km/jam',
+                'nama_pengujian' => 'Rem Utama',
+                'parameter_detail' => null,
+                'batas_minimum' => 60,
+                'batas_maksimum' => null,
+                'satuan' => '%',
+                'kategori_kendaraan' => 'barang/bus',
+                'keterangan' => 'F < 700N',
+            ],
+
+            // ✅ REM PARKIR
+            [
+                'nama_pengujian' => 'Rem Parkir',
+                'parameter_detail' => null,
+                'batas_minimum' => 16,
+                'batas_maksimum' => null,
+                'satuan' => '%',
+                'kategori_kendaraan' => 'penumpang',
+                'keterangan' => 'F < 400N',
             ],
             [
-                'nama_pengujian' => 'Efisiensi Rem Utama',
-                'batas_minimum'  => 60,
-                'satuan'         => '%',
-                'keterangan'     => 'Mobil penumpang min 60% F<500N, mobil barang/bus min 60% F<700N',
+                'nama_pengujian' => 'Rem Parkir',
+                'parameter_detail' => null,
+                'batas_minimum' => 12,
+                'batas_maksimum' => null,
+                'satuan' => '%',
+                'kategori_kendaraan' => 'barang/bus',
+                'keterangan' => 'F < 500N',
             ],
+
+            // ✅ SPEEDOMETER
             [
-                'nama_pengujian' => 'Efisiensi Rem Parkir',
-                'batas_minimum'  => 16,
-                'satuan'         => '%',
-                'keterangan'     => 'Mobil penumpang min 16% F<400N, mobil barang/bus min 12% F<500N',
+                'nama_pengujian' => 'Speedometer',
+                'parameter_detail' => null,
+                'batas_minimum' => -10,
+                'batas_maksimum' => 15,
+                'satuan' => '%',
             ],
+
+            // ✅ SUDUT
             [
-                'nama_pengujian' => 'Kesesuaian Penunjuk Kecepatan (Speedometer)',
-                'batas_minimum'  => -10,
-                'satuan'         => '%',
-                'keterangan'     => 'Toleransi -10% s/d +15%, diukur pada kecepatan 40 km/jam',
-            ],
-            [
-                'nama_pengujian' => 'Sudut Datang dan Pergi (Lampu)',
-                'batas_minimum'  => 8,
-                'satuan'         => '°',
-                'keterangan'     => 'Minimal 8 derajat',
+                'nama_pengujian' => 'Sudut Datang & Pergi',
+                'parameter_detail' => null,
+                'batas_minimum' => 8,
+                'batas_maksimum' => null,
+                'satuan' => 'derajat',
             ],
         ];
 
-        foreach ($items as $item) {
+        foreach ($data as $item) {
             DB::table('master_pengujians')->insert(array_merge($item, [
                 'created_at' => now(),
                 'updated_at' => now(),
