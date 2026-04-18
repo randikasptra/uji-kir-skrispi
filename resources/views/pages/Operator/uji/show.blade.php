@@ -1,86 +1,97 @@
 @extends('layouts.operator')
 
-@section('page-title', 'Detail Hasil Uji')
-@section('page-subtitle', 'Rincian pengujian per parameter')
+@section('page-title', 'Hasil Uji')
+@section('page-subtitle', 'Detail hasil pengujian kendaraan')
 
 @section('content')
 <div class="max-w-3xl space-y-5">
 
-    <a href="{{ route('operator.laporan') }}"
+    <a href="{{ route('operator.antrian') }}"
         class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
-        <i class="fas fa-arrow-left text-xs"></i> Kembali
+        <i class="fas fa-arrow-left text-xs"></i> Kembali ke Antrian
     </a>
 
-    {{-- Info kendaraan --}}
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-        <div class="flex items-center gap-4 mb-5">
-            <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                <i class="fas fa-car text-blue-600 text-xl"></i>
-            </div>
-            <div class="flex-1">
-                <p class="font-bold text-slate-800 font-mono text-lg">{{ $hasil->kendaraan->no_plat ?? '-' }}</p>
-                <p class="text-sm text-slate-500">
-                    {{ $hasil->kendaraan->merk ?? '-' }} {{ $hasil->kendaraan->jenis ?? '' }}
-                    · {{ $hasil->kendaraan->nama_pemilik ?? '' }}
-                </p>
-            </div>
-            <span class="px-4 py-2 rounded-xl text-sm font-bold
-                {{ $hasil->hasil === 'lulus' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                <i class="fas {{ $hasil->hasil === 'lulus' ? 'fa-award' : 'fa-ban' }} mr-1"></i>
-                {{ $hasil->hasil === 'lulus' ? 'Lulus' : 'Tidak Lulus' }}
-            </span>
+    @if(session('success'))
+    <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-xl text-sm">
+        <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
+    </div>
+    @endif
+
+    {{-- Hasil Akhir Banner --}}
+    @if($pendaftaran->hasilAkhir)
+    @php $h = $pendaftaran->hasilAkhir; @endphp
+    <div class="rounded-2xl p-6 text-center {{ $h->hasil === 'lulus' ? 'bg-emerald-500' : 'bg-red-500' }}">
+        <i class="fas {{ $h->hasil === 'lulus' ? 'fa-check-circle' : 'fa-times-circle' }} text-white text-4xl mb-2"></i>
+        <p class="text-white text-2xl font-bold">{{ $h->hasil === 'lulus' ? 'LULUS' : 'TIDAK LULUS' }}</p>
+        <p class="text-white/80 text-sm mt-1">
+            Diuji oleh {{ $h->operator->name ?? '-' }} pada {{ $h->tanggal_uji->format('d/m/Y H:i') }}
+        </p>
+        @if($h->catatan)
+        <p class="text-white/90 text-sm mt-2 italic">"{{ $h->catatan }}"</p>
+        @endif
+    </div>
+    @endif
+
+    {{-- Info Kendaraan --}}
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-3">
+            <h2 class="text-white font-bold">Informasi Kendaraan</h2>
         </div>
-        <div class="grid grid-cols-3 gap-4 text-sm">
+        <div class="p-6 grid grid-cols-2 gap-4 text-sm">
+            <div>
+                <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">No. Plat</p>
+                <p class="font-bold text-slate-800 font-mono text-base">{{ $pendaftaran->kendaraan->no_plat }}</p>
+            </div>
+            <div>
+                <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Pemilik</p>
+                <p class="font-semibold text-slate-700">{{ $pendaftaran->kendaraan->nama_pemilik }}</p>
+            </div>
+            <div>
+                <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Merk / Jenis</p>
+                <p class="font-semibold text-slate-700">{{ $pendaftaran->kendaraan->merk }} {{ $pendaftaran->kendaraan->jenis }} · {{ $pendaftaran->kendaraan->tahun }}</p>
+            </div>
             <div>
                 <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Tanggal Uji</p>
                 <p class="font-semibold text-slate-700">
-                    {{ $hasil->tanggal_uji ? \Carbon\Carbon::parse($hasil->tanggal_uji)->format('d/m/Y H:i') : '-' }}
+                    {{ $pendaftaran->hasilAkhir?->tanggal_uji?->format('d/m/Y') ?? '-' }}
                 </p>
-            </div>
-            <div>
-                <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Operator</p>
-                <p class="font-semibold text-slate-700">{{ $hasil->operator->name ?? '-' }}</p>
-            </div>
-            <div>
-                <p class="text-slate-400 text-xs uppercase tracking-wider mb-1">Catatan</p>
-                <p class="font-semibold text-slate-700">{{ $hasil->catatan ?? '-' }}</p>
             </div>
         </div>
     </div>
 
-    {{-- Detail per parameter --}}
+    {{-- Detail Per Item --}}
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
         <div class="px-6 py-3 border-b border-slate-100">
-            <h3 class="font-bold text-slate-800">Detail Per Parameter</h3>
+            <h3 class="font-bold text-slate-800">Detail Hasil Per Item Pengujian</h3>
         </div>
         <div class="divide-y divide-slate-100">
-            @forelse($hasil->pendaftaran->hasilPengujians as $item)
-            <div class="px-6 py-4 flex items-center justify-between">
-                <div>
+            @forelse($pendaftaran->hasilPengujians as $hasil)
+            <div class="px-6 py-4 flex items-center justify-between gap-4">
+                <div class="flex-1">
                     <p class="font-semibold text-slate-800 text-sm">
-                        {{ $item->masterPengujian->nama_pengujian ?? '-' }}
+                        {{ $hasil->masterPengujian->nama_pengujian }}
+                        @if($hasil->masterPengujian->parameter_detail)
+                        <span class="text-slate-400 font-normal">— {{ $hasil->masterPengujian->parameter_detail }}</span>
+                        @endif
                     </p>
-                    <div class="flex items-center gap-3 mt-1">
-                        @if($item->nilai !== null)
+                    <div class="flex gap-3 mt-0.5">
+                        @if($hasil->nilai !== null)
                         <span class="text-xs text-slate-500">
-                            Nilai: <span class="font-semibold text-slate-700">{{ $item->nilai }}
-                                {{ $item->masterPengujian->satuan ?? '' }}</span>
+                            Nilai: <b>{{ $hasil->nilai }} {{ $hasil->masterPengujian->satuan }}</b>
                         </span>
                         @endif
-                        @if($item->keterangan)
-                        <span class="text-xs text-slate-400">· {{ $item->keterangan }}</span>
+                        @if($hasil->keterangan)
+                        <span class="text-xs text-slate-400">{{ $hasil->keterangan }}</span>
                         @endif
                     </div>
                 </div>
-                <span class="px-3 py-1 rounded-full text-xs font-bold
-                    {{ $item->status === 'lulus' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700' }}">
-                    {{ $item->status === 'lulus' ? 'Lulus' : 'Tidak Lulus' }}
+                <span class="px-3 py-1 rounded-full text-xs font-bold flex-shrink-0
+                    {{ $hasil->status === 'lulus' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700' }}">
+                    {{ $hasil->status === 'lulus' ? '✓ Lulus' : '✗ Tidak Lulus' }}
                 </span>
             </div>
             @empty
-            <div class="px-6 py-8 text-center text-slate-400 text-sm">
-                Tidak ada data detail pengujian
-            </div>
+            <p class="text-center text-slate-400 text-sm py-8">Belum ada data pengujian.</p>
             @endforelse
         </div>
     </div>

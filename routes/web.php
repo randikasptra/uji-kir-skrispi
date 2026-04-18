@@ -64,9 +64,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/laporan',   [OperatorDashboardController::class, 'laporan'])->name('laporan');
 
         Route::prefix('uji')->name('uji.')->group(function () {
-            Route::get('/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('create');
-            Route::post('/{pendaftaran}',       [OperatorUjiController::class, 'store'])->name('store');
-            Route::get('/hasil/{id}',           [OperatorUjiController::class, 'show'])->name('show');
+            Route::get('/{pendaftaran}/create',  [OperatorUjiController::class, 'create'])->name('create');
+            Route::post('/{pendaftaran}',        [OperatorUjiController::class, 'store'])->name('store');
+            Route::get('/hasil/{id}',            [OperatorUjiController::class, 'show'])->name('show');
         });
     });
 
