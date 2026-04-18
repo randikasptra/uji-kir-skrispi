@@ -78,10 +78,17 @@ Route::middleware(['auth'])->group(function () {
 
         // Pendaftaran — fitur utama admin
         Route::prefix('pendaftaran')->name('pendaftaran.')->group(function () {
-            Route::get('/',            [AdminPendaftaranController::class, 'index'])->name('index');
-            Route::get('/{id}',        [AdminPendaftaranController::class, 'show'])->name('show');
-            Route::post('/{id}/approve', [AdminPendaftaranController::class, 'approve'])->name('approve');
-            Route::post('/{id}/tolak',   [AdminPendaftaranController::class, 'tolak'])->name('tolak');
+            Route::get('/',                  [AdminPendaftaranController::class, 'index'])->name('index');
+
+            Route::get('/offline/create',    [AdminPendaftaranController::class, 'createOffline'])->name('offline.create');
+            Route::post('/offline',          [AdminPendaftaranController::class, 'storeOffline'])->name('offline.store');
+
+            // ⬇️ Tambahkan ini
+            Route::get('/search-plat',       [AdminPendaftaranController::class, 'searchPlat'])->name('search-plat');
+
+            Route::get('/{id}',              [AdminPendaftaranController::class, 'show'])->name('show');
+            Route::post('/{id}/approve',     [AdminPendaftaranController::class, 'approve'])->name('approve');
+            Route::post('/{id}/tolak',       [AdminPendaftaranController::class, 'tolak'])->name('tolak');
         });
 
         // User management

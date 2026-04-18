@@ -15,6 +15,16 @@
 
     {{-- Filter & Search --}}
     <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+
+        {{-- Header filter + tombol offline --}}
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 class="font-bold text-slate-700 text-sm">Filter Pendaftaran</h3>
+            <a href="{{ route('admin.pendaftaran.offline.create') }}"
+               class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2">
+                <i class="fas fa-plus"></i> Daftar Offline
+            </a>
+        </div>
+
         <form method="GET" class="flex flex-wrap gap-3">
             <input type="text" name="search" value="{{ request('search') }}"
                 placeholder="Cari no. plat atau nama pemilik..."
@@ -64,12 +74,12 @@
                     @foreach($pendaftarans as $p)
                     @php
                     $statusConfig = [
-                    'menunggu' => ['bg'=>'bg-yellow-100', 'text'=>'text-yellow-700', 'label'=>'Menunggu'],
-                    'disetujui' => ['bg'=>'bg-emerald-100','text'=>'text-emerald-700','label'=>'Disetujui'],
-                    'ditolak' => ['bg'=>'bg-red-100', 'text'=>'text-red-700', 'label'=>'Ditolak'],
-                    'proses' => ['bg'=>'bg-blue-100', 'text'=>'text-blue-700', 'label'=>'Proses'],
-                    'lulus' => ['bg'=>'bg-green-100', 'text'=>'text-green-700', 'label'=>'Lulus'],
-                    'tidak_lulus' => ['bg'=>'bg-red-100', 'text'=>'text-red-700', 'label'=>'Tidak Lulus'],
+                        'menunggu'    => ['bg'=>'bg-yellow-100', 'text'=>'text-yellow-700', 'label'=>'Menunggu'],
+                        'disetujui'   => ['bg'=>'bg-emerald-100','text'=>'text-emerald-700','label'=>'Disetujui'],
+                        'ditolak'     => ['bg'=>'bg-red-100',    'text'=>'text-red-700',    'label'=>'Ditolak'],
+                        'proses'      => ['bg'=>'bg-blue-100',   'text'=>'text-blue-700',   'label'=>'Proses'],
+                        'lulus'       => ['bg'=>'bg-green-100',  'text'=>'text-green-700',  'label'=>'Lulus'],
+                        'tidak_lulus' => ['bg'=>'bg-red-100',    'text'=>'text-red-700',    'label'=>'Tidak Lulus'],
                     ];
                     $s = $statusConfig[$p->status] ?? ['bg'=>'bg-gray-100','text'=>'text-gray-700','label'=>$p->status];
                     @endphp
