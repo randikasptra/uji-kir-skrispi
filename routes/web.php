@@ -8,6 +8,7 @@ use App\Http\Controllers\User\KendaraanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Operator\OperatorDashboardController;
 use App\Http\Controllers\Operator\OperatorUjiController;
+use App\Http\Controllers\Operator\ScanPlatController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminPendaftaranController;
 use App\Http\Controllers\Admin\AdminUserController;
@@ -57,16 +58,17 @@ Route::middleware(['auth'])->group(function () {
         });
     });
     // ==================== OPERATOR ROUTES ====================
+    // routes/web.php
     Route::middleware(['role:operator'])->prefix('operator')->name('operator.')->group(function () {
 
         Route::get('/dashboard', [OperatorDashboardController::class, 'dashboard'])->name('dashboard');
         Route::get('/antrian',   [OperatorDashboardController::class, 'antrian'])->name('antrian');
         Route::get('/laporan',   [OperatorDashboardController::class, 'laporan'])->name('laporan');
 
-        // ⬇️ Tambahkan ini
-        Route::get('/scan-plat',       [OperatorDashboardController::class, 'scanPlat'])->name('scan-plat');
-        Route::post('/scan-plat/cari', [OperatorDashboardController::class, 'cariPlat'])->name('scan-plat.cari');
-        Route::post('/scan-plat/ocr',  [OperatorDashboardController::class, 'ocrPlat'])->name('scan-plat.ocr');
+        // ⬇️ Scan Plat - pakai ScanPlatController
+        Route::get('/scan-plat',       [ScanPlatController::class, 'index'])->name('scan-plat.index');
+        Route::post('/scan-plat/ocr',  [ScanPlatController::class, 'ocr'])->name('scan-plat.ocr');
+        Route::post('/scan-plat/cari', [ScanPlatController::class, 'cari'])->name('scan-plat.cari');
 
         Route::prefix('uji')->name('uji.')->group(function () {
             Route::get('/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('create');

@@ -1,3 +1,4 @@
+{{-- resources/views/pages/user/kendaraan/form.blade.php --}}
 @extends('layouts.app')
 
 @section('content')
@@ -42,6 +43,19 @@
                     class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"
                     placeholder="Nama lengkap pemilik kendaraan" required>
                 @error('nama_pemilik')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Alamat --}}
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">
+                    <i class="fas fa-map-marker-alt mr-2 text-emerald-500"></i>Alamat
+                </label>
+                <textarea name="alamat"
+                    class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all"
+                    rows="3" placeholder="Alamat lengkap pemilik">{{ old('alamat', $kendaraan->alamat ?? '') }}</textarea>
+                @error('alamat')
                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>
@@ -102,7 +116,7 @@
                 @enderror
             </div>
 
-            {{-- Vehicle Type ✅ --}}
+            {{-- Vehicle Type --}}
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-2">
                     <i class="fas fa-tag mr-2 text-emerald-500"></i>Status Uji KIR
@@ -143,6 +157,36 @@
                     </label>
                 </div>
                 @error('vehicle_type')
+                <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Bahan Bakar --}}
+            <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">
+                    <i class="fas fa-gas-pump mr-2 text-emerald-500"></i>Bahan Bakar
+                </label>
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="bahan_bakar" value="bensin"
+                            class="sr-only peer"
+                            {{ old('bahan_bakar', $kendaraan->bahan_bakar ?? '') === 'bensin' ? 'checked' : '' }}>
+                        <div class="p-4 border-2 border-slate-200 rounded-xl peer-checked:border-emerald-400 peer-checked:bg-emerald-50 transition-all text-center">
+                            <i class="fas fa-gas-pump text-emerald-500 text-lg mb-1 block"></i>
+                            <p class="text-xs font-bold text-slate-700">Bensin</p>
+                        </div>
+                    </label>
+                    <label class="relative cursor-pointer">
+                        <input type="radio" name="bahan_bakar" value="diesel"
+                            class="sr-only peer"
+                            {{ old('bahan_bakar', $kendaraan->bahan_bakar ?? '') === 'diesel' ? 'checked' : '' }}>
+                        <div class="p-4 border-2 border-slate-200 rounded-xl peer-checked:border-orange-400 peer-checked:bg-orange-50 transition-all text-center">
+                            <i class="fas fa-oil-can text-orange-500 text-lg mb-1 block"></i>
+                            <p class="text-xs font-bold text-slate-700">Diesel / Solar</p>
+                        </div>
+                    </label>
+                </div>
+                @error('bahan_bakar')
                 <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                 @enderror
             </div>

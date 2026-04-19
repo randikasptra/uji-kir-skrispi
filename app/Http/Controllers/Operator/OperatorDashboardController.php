@@ -1,4 +1,5 @@
 <?php
+// app/Http/Controllers/Operator/OperatorDashboardController.php
 
 namespace App\Http\Controllers\Operator;
 
@@ -6,105 +7,175 @@ use App\Http\Controllers\Controller;
 use App\Models\Pendaftaran;
 use App\Models\Kendaraan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use thiagoalessio\TesseractOCR\TesseractOCR; // Tambahkan ini
 
 class OperatorDashboardController extends Controller
 {
     public function dashboard()
     {
-        $antrian_terbaru = Pendaftaran::with('kendaraan')
-            ->where('status', 'disetujui')
-            ->latest()
-            ->take(5)
-            ->get();
+        $antrianHariIni = Pendaftaran::where('status', 'disetujui')
+            ->whereDate('created_at', today())
+            ->count();
 
-        $statistics = [
-            'antrian'              => Pendaftaran::where('status', 'disetujui')->count(),
-            'proses'               => Pendaftaran::where('status', 'proses')->count(),
-            'lulus_hari_ini'       => Pendaftaran::whereDate('updated_at', today())->where('status', 'lulus')->count(),
-            'tidak_lulus_hari_ini' => Pendaftaran::whereDate('updated_at', today())->where('status', 'tidak_lulus')->count(),
-        ];
+        $totalLulus = Pendaftaran::where('status', 'lulus')->count();
+        $totalTidakLulus = Pendaftaran::where('status', 'tidak_lulus')->count();
 
-        return view('pages.operator.dashboard', compact('antrian_terbaru', 'statistics'));
+        return view('pages.operator.dashboard', compact('antrianHariIni', 'totalLulus', 'totalTidakLulus'));
     }
 
     public function antrian()
     {
         $antrians = Pendaftaran::with('kendaraan')
             ->where('status', 'disetujui')
-            ->latest()
-            ->paginate(15);
+            ->orderBy('created_at', 'asc')
+            ->paginate(15); // ← ganti get() ke paginate()
 
-        return view('pages.operator.antrian', compact('antrians'));
-    }
-
-    public function scanPlat()
-    {
-        return view('pages.operator.uji.scan-ocr');
-    }
-
-    public function cariPlat(Request $request)
-    {
-        $request->validate([
-            'no_plat' => 'required|string|max:20',
-        ]);
-
-        $plat = strtoupper(trim($request->no_plat));
-
-        $kendaraan = Kendaraan::where('no_plat', $plat)->latest()->first();
-
-        if (!$kendaraan) {
-            return back()->withErrors(['no_plat' => "Plat $plat tidak ditemukan di sistem."])->withInput();
-        }
-
-        $pendaftaran = Pendaftaran::where('kendaraan_id', $kendaraan->id)
-            ->where('status', 'disetujui')
-            ->latest()
-            ->first();
-
-        if (!$pendaftaran) {
-            return back()->withErrors(['no_plat' => "Kendaraan $plat tidak ada dalam antrian uji (belum disetujui atau sudah diuji)."])->withInput();
-        }
-
-        return redirect()->route('operator.uji.create', $pendaftaran->id);
+        return view('pages.operator.antrian', compact('antrians')); // ← $antrians bukan $antrian
     }
 
     public function laporan()
     {
-        return view('pages.operator.laporan');
+        $laporan = Pendaftaran::with(['kendaraan', 'hasilAkhir'])
+            ->whereIn('status', ['lulus', 'tidak_lulus'])
+            ->orderBy('updated_at', 'desc')
+            ->paginate(20);
+
+        return view('pages.operator.laporan', compact('laporan'));
+    }
+    
+    // ==================== OCR METHODS ====================
+
+    /**
+     * Tampilkan halaman scan plat
+     */
+    public function scanPlat()
+    {
+        return view('pages.operator.scan.index');
     }
 
+    /**
+     * Proses OCR dari gambar base64
+     */
     public function ocrPlat(Request $request)
     {
-        $imageData = $request->input('image');
-
-        // Decode base64 → simpan temp
-        $base64 = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
-        $tempPath = storage_path('app/temp_ocr_' . uniqid() . '.jpg');
-        file_put_contents($tempPath, base64_decode($base64));
+        $request->validate([
+            'image' => 'required|string'
+        ]);
 
         try {
-            $tesseract = config(
-                'services.tesseract.path',
-                'C:\\Program Files\\Tesseract-OCR\\tesseract.exe'
-            );
+            // Extract base64 image
+            $imageData = $request->image;
 
-            // Config khusus plat nomor: hanya karakter alfanumerik
-            $output = shell_exec(
-                '"' . $tesseract . '" "' . $tempPath . '" stdout ' .
-                    '--psm 8 --oem 3 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 2>/dev/null'
-            );
+            // Hapus prefix base64 jika ada
+            if (strpos($imageData, 'base64,') !== false) {
+                $imageData = preg_replace('/^data:image\/\w+;base64,/', '', $imageData);
+            }
 
-            $plat = preg_replace('/[^A-Z0-9\s]/', '', strtoupper(trim($output)));
-            $plat = preg_replace('/\s+/', ' ', $plat);
+            // Decode base64 ke binary
+            $imageBinary = base64_decode($imageData);
+
+            // Simpan ke temporary file
+            $tempPath = storage_path('app/temp/ocr_' . uniqid() . '.jpg');
+            file_put_contents($tempPath, $imageBinary);
+
+            // Proses OCR dengan Tesseract
+            $tesseract = new TesseractOCR($tempPath);
+            $tesseract->lang('ind'); // Bahasa Indonesia
+            $tesseract->psm(8); // Treat image as a single word (plat nomor biasanya satu blok)
+
+            $result = $tesseract->run();
+
+            // Hapus temp file
+            unlink($tempPath);
+
+            // Clean up result - ambil yang mirip plat nomor
+            $plat = $this->extractPlateNumber($result);
+
+            if ($plat) {
+                return response()->json([
+                    'success' => true,
+                    'plat' => $plat
+                ]);
+            }
+
+            return response()->json([
+                'success' => false,
+                'plat' => null,
+                'message' => 'Plat nomor tidak terdeteksi'
+            ]);
         } catch (\Exception $e) {
-            $plat = null;
-        } finally {
-            @unlink($tempPath);
+            Log::error('OCR Error: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'plat' => null,
+                'message' => 'Gagal memproses OCR: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Extract plat nomor dari hasil OCR
+     */
+    private function extractPlateNumber($text)
+    {
+        // Pattern plat nomor Indonesia
+        // Format: 1-2 huruf, 1-4 angka, 1-3 huruf
+        // Contoh: B 1234 XYZ, D 123 ABC, F 1234 AB
+
+        $patterns = [
+            '/[A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{1,3}/i',  // B 1234 XYZ
+            '/[A-Z]{1,2}\d{1,4}[A-Z]{1,3}/i',         // B1234XYZ
+            '/\b[A-Z0-9]{5,10}\b/i'                   // Generic alphanumeric
+        ];
+
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $text, $matches)) {
+                // Clean up: hapus spasi berlebih dan uppercase
+                $plat = strtoupper(preg_replace('/\s+/', ' ', $matches[0]));
+                $plat = trim($plat);
+
+                // Validasi minimal panjang (plat minimal 5 karakter)
+                if (strlen($plat) >= 5) {
+                    return $plat;
+                }
+            }
         }
 
-        return response()->json([
-            'plat'  => $plat ?: null,
-            'raw'   => $output ?? null,
+        return null;
+    }
+
+    /**
+     * Cari pendaftaran berdasarkan plat nomor
+     */
+    public function cariPlat(Request $request)
+    {
+        $request->validate([
+            'no_plat' => 'required|string|min:3'
         ]);
+
+        $noPlat = strtoupper(trim($request->no_plat));
+
+        // Cari kendaraan dengan plat yang cocok
+        $kendaraan = Kendaraan::where('no_plat', 'LIKE', "%{$noPlat}%")
+            ->first();
+
+        if (!$kendaraan) {
+            return redirect()->route('operator.scan-plat')
+                ->withErrors(['no_plat' => "Kendaraan dengan plat '{$noPlat}' tidak ditemukan"]);
+        }
+
+        // Cari pendaftaran yang sudah disetujui dan belum diuji
+        $pendaftaran = Pendaftaran::where('kendaraan_id', $kendaraan->id)
+            ->where('status', 'disetujui')
+            ->first();
+
+        if (!$pendaftaran) {
+            return redirect()->route('operator.scan-plat')
+                ->withErrors(['no_plat' => "Kendaraan dengan plat '{$noPlat}' belum terdaftar atau belum disetujui"]);
+        }
+
+        // Redirect ke form pengujian
+        return redirect()->route('operator.uji.create', $pendaftaran->id);
     }
 }

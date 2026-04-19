@@ -7,7 +7,7 @@
 <div class="max-w-lg space-y-5">
 
     <a href="{{ route('operator.antrian') }}"
-       class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
+        class="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700">
         <i class="fas fa-arrow-left text-xs"></i> Kembali ke Antrian
     </a>
 
@@ -61,8 +61,19 @@
 
             {{-- Hasil OCR --}}
             <div id="ocr-result" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
-                <p class="text-xs text-blue-500 font-semibold mb-1">Plat terdeteksi:</p>
-                <p id="ocr-text" class="text-2xl font-bold text-blue-700 font-mono tracking-widest"></p>
+                <p class="text-xs text-blue-500 font-semibold mb-1">Plat terdeteksi (bisa diedit):</p>
+
+                {{-- Ganti dari <p> ke <input> agar bisa diedit langsung --}}
+                <input id="ocr-text"
+                    class="w-full text-center text-2xl font-bold text-blue-700 font-mono tracking-widest 
+               bg-white border-2 border-blue-300 rounded-lg px-3 py-2 focus:outline-none 
+               focus:border-blue-500"
+                    type="text" value="" maxlength="12">
+
+                <p class="text-xs text-slate-400 mt-1">
+                    <i class="fas fa-info-circle"></i> Koreksi jika ada huruf yang salah
+                </p>
+
                 <button id="btn-use-ocr"
                     class="mt-2 text-xs bg-blue-600 text-white font-semibold px-4 py-1.5 rounded-lg hover:bg-blue-700 transition">
                     Gunakan hasil ini
@@ -99,70 +110,88 @@
 </div>
 
 <script>
-let stream = null;
+    let stream = null;
 
-// ── Kamera ──────────────────────────────────────────────────────────
-document.getElementById('btn-start-cam').addEventListener('click', async function () {
-    try {
-        stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: 'environment', width: { ideal: 1280 } }
-        });
-        const video = document.getElementById('video');
-        video.srcObject = stream;
-        video.classList.remove('hidden');
-        document.getElementById('cam-placeholder').classList.add('hidden');
-        document.getElementById('cam-guide').classList.remove('hidden');
-        document.getElementById('btn-snap').disabled = false;
-        this.textContent = '🟢 Kamera aktif';
-        this.disabled = true;
-    } catch (err) {
-        alert('Tidak dapat mengakses kamera: ' + err.message);
-    }
-});
-
-// ── Ambil foto & proses OCR ─────────────────────────────────────────
-document.getElementById('btn-snap').addEventListener('click', function () {
-    const video   = document.getElementById('video');
-    const canvas  = document.getElementById('canvas');
-    const ctx     = canvas.getContext('2d');
-
-    canvas.width  = video.videoWidth;
-    canvas.height = video.videoHeight;
-    ctx.drawImage(video, 0, 0);
-
-    const imageData = canvas.toDataURL('image/jpeg', 0.9);
-
-    // Tampilkan preview
-    document.getElementById('preview-img').src = imageData;
-    document.getElementById('preview-container').classList.remove('hidden');
-    document.getElementById('ocr-result').classList.add('hidden');
-
-    // Kirim ke endpoint OCR
-    fetch('{{ route("operator.scan-plat.ocr") }}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-            'X-CSRF-TOKEN': '{{ csrf_token() }}'
-        },
-        body: JSON.stringify({ image: imageData })
-    })
-    .then(r => r.json())
-    .then(data => {
-        if (data.plat) {
-            document.getElementById('ocr-text').textContent = data.plat;
-            document.getElementById('ocr-result').classList.remove('hidden');
-        } else {
-            alert('OCR tidak berhasil mendeteksi plat. Silakan input manual.');
+    // ── Kamera ──────────────────────────────────────────────────────────
+    document.getElementById('btn-start-cam').addEventListener('click', async function() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: {
+                    facingMode: 'environment',
+                    width: {
+                        ideal: 1280
+                    }
+                }
+            });
+            const video = document.getElementById('video');
+            video.srcObject = stream;
+            video.classList.remove('hidden');
+            document.getElementById('cam-placeholder').classList.add('hidden');
+            document.getElementById('cam-guide').classList.remove('hidden');
+            document.getElementById('btn-snap').disabled = false;
+            this.textContent = '🟢 Kamera aktif';
+            this.disabled = true;
+        } catch (err) {
+            alert('Tidak dapat mengakses kamera: ' + err.message);
         }
-    })
-    .catch(() => alert('Gagal memproses OCR. Gunakan input manual.'));
-});
+    });
 
-// ── Pakai hasil OCR → isi input manual ─────────────────────────────
-document.getElementById('btn-use-ocr').addEventListener('click', function () {
-    const plat = document.getElementById('ocr-text').textContent;
-    document.getElementById('input-plat').value = plat;
-    document.getElementById('form-cari').submit();
-});
+    // ── Ambil foto & proses OCR ─────────────────────────────────────────
+    document.getElementById('btn-snap').addEventListener('click', function() {
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+
+        // Crop area sesuai guide box kuning (75% lebar, 33% tinggi, di tengah)
+        const cropW = Math.floor(vw * 0.75);
+        const cropH = Math.floor(vh * 0.33);
+        const cropX = Math.floor((vw - cropW) / 2);
+        const cropY = Math.floor((vh - cropH) / 2);
+
+        canvas.width = cropW;
+        canvas.height = cropH;
+
+        // Hanya gambar area crop saja
+        ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+
+        const imageData = canvas.toDataURL('image/jpeg', 0.95);
+
+        document.getElementById('preview-img').src = imageData;
+        document.getElementById('preview-container').classList.remove('hidden');
+        document.getElementById('ocr-result').classList.add('hidden');
+
+        fetch('{{ route("operator.scan-plat.ocr") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                },
+                body: JSON.stringify({
+                    image: imageData
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.plat) {
+                    // Set value ke input, bukan textContent
+                    document.getElementById('ocr-text').value = data.plat;
+                    document.getElementById('ocr-result').classList.remove('hidden');
+                } else {
+                    alert('OCR tidak berhasil mendeteksi plat. Silakan input manual.');
+                }
+            })
+            .catch(() => alert('Gagal memproses OCR. Gunakan input manual.'));
+    });
+
+    // ── Pakai hasil OCR → isi input manual ─────────────────────────────
+    document.getElementById('btn-use-ocr').addEventListener('click', function() {
+        // Ambil dari value input, bukan textContent
+        const plat = document.getElementById('ocr-text').value;
+        document.getElementById('input-plat').value = plat;
+        document.getElementById('form-cari').submit();
+    });
 </script>
 @endsection

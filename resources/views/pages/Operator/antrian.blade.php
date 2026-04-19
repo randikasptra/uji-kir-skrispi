@@ -12,7 +12,7 @@
             <h3 class="text-white font-bold text-lg">Scan / Input Plat Nomor</h3>
             <p class="text-blue-200 text-sm">Gunakan kamera atau ketik plat nomor untuk langsung mulai pengujian</p>
         </div>
-        <a href="{{ route('operator.scan-plat') }}"
+        <a href="{{ route('operator.scan-plat.index') }}" 
            class="bg-white text-blue-700 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition flex items-center gap-2 flex-shrink-0">
             <i class="fas fa-camera"></i> Scan Plat
         </a>
