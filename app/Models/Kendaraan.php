@@ -12,6 +12,7 @@ class Kendaraan extends Model
         'nama_pemilik',
         'merk',
         'jenis',
+        'bahan_bakar',
         'tahun'
     ];
 

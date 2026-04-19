@@ -29,6 +29,7 @@ class KendaraanController extends Controller
             'jenis'        => 'required|string|max:50',
             'tahun'        => 'required|numeric|min:1980|max:' . date('Y'),
             'vehicle_type' => 'required|in:baru,lama',  // ✅ tambah
+            'bahan_bakar' => 'required|in:bensin,diesel',
         ]);
 
         Kendaraan::create([
@@ -38,7 +39,9 @@ class KendaraanController extends Controller
             'jenis'        => $request->jenis,
             'tahun'        => $request->tahun,
             'vehicle_type' => $request->vehicle_type,  // ✅ tambah
+            'bahan_bakar' => $request->bahan_bakar,
             'user_id'      => Auth::id(),
+
         ]);
 
         return redirect()->route('user.kendaraan.index')
@@ -67,6 +70,7 @@ class KendaraanController extends Controller
             'jenis'        => 'required|string|max:50',
             'tahun'        => 'required|numeric|min:1980|max:' . date('Y'),
             'vehicle_type' => 'required|in:baru,lama',  // ✅ tambah
+            'bahan_bakar' => 'required|in:bensin,diesel',
         ]);
 
         $kendaraan->update([
@@ -76,6 +80,7 @@ class KendaraanController extends Controller
             'jenis'        => $request->jenis,
             'tahun'        => $request->tahun,
             'vehicle_type' => $request->vehicle_type,  // ✅ tambah
+            'bahan_bakar' => $request->bahan_bakar,
         ]);
 
         return redirect()->route('user.kendaraan.index')

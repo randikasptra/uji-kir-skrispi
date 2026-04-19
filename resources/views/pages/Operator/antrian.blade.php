@@ -1,73 +1,75 @@
 @extends('layouts.operator')
 
-@section('page-title', 'Antrian Uji KIR')
-@section('page-subtitle', 'Kendaraan yang sudah disetujui admin')
+@section('page-title', 'Antrian Uji')
+@section('page-subtitle', 'Kendaraan yang siap diuji hari ini')
 
 @section('content')
 <div class="space-y-5">
 
-    @if(session('success'))
-    <div class="bg-emerald-50 border-l-4 border-emerald-500 text-emerald-700 p-4 rounded-xl">
-        <i class="fas fa-check-circle mr-2"></i>{{ session('success') }}
-    </div>
-    @endif
-
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-        <div class="overflow-x-auto">
-            @if($antrians->isEmpty())
-            <div class="text-center py-16">
-                <i class="fas fa-check-circle text-4xl text-green-300 mb-3"></i>
-                <p class="text-slate-500 font-medium">Tidak ada antrian saat ini</p>
-                <p class="text-slate-400 text-sm mt-1">Semua kendaraan sudah diproses</p>
-            </div>
-            @else
-            <table class="w-full">
-                <thead class="bg-slate-50 border-b border-slate-100">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">No. Plat</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Pemilik</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Merk & Jenis</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Jenis Uji</th>
-                        <th class="px-6 py-3 text-left text-xs font-bold text-slate-500 uppercase">Tgl Daftar</th>
-                        <th class="px-6 py-3 text-center text-xs font-bold text-slate-500 uppercase">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @foreach($antrians as $p)
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="px-6 py-4 font-mono font-bold text-sm text-slate-800">
-                            {{ $p->kendaraan->no_plat ?? '-' }}
-                        </td>
-                        <td class="px-6 py-4 text-sm text-slate-600">
-                            {{ $p->kendaraan->nama_pemilik ?? '-' }}
-                        </td>
-                        <td class="px-6 py-4 text-sm text-slate-600">
-                            {{ $p->kendaraan->merk ?? '-' }} {{ $p->kendaraan->jenis ?? '' }}
-                        </td>
-                        <td class="px-6 py-4">
-                            <span class="text-xs font-semibold px-2 py-1 rounded-full
-                                {{ $p->kendaraan->vehicle_type === 'baru' ? 'bg-blue-100 text-blue-700' : 'bg-yellow-100 text-yellow-700' }}">
-                                {{ $p->kendaraan->vehicle_type === 'baru' ? 'Uji Baru' : 'Perpanjangan' }}
-                            </span>
-                        </td>
-                        <td class="px-6 py-4 text-sm text-slate-500">
-                            {{ $p->tanggal_daftar ? $p->tanggal_daftar->format('d/m/Y') : '-' }}
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                            <a href="{{ route('operator.uji.create', $p->id) }}"
-                                class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
-                                <i class="fas fa-play mr-1"></i> Mulai Uji
-                            </a>
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
-            <div class="px-6 py-4 border-t border-slate-100">
-                {{ $antrians->links() }}
-            </div>
-            @endif
+    {{-- Scan Plat CTA --}}
+    <div class="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div>
+            <h3 class="text-white font-bold text-lg">Scan / Input Plat Nomor</h3>
+            <p class="text-blue-200 text-sm">Gunakan kamera atau ketik plat nomor untuk langsung mulai pengujian</p>
         </div>
+        <a href="{{ route('operator.scan-plat') }}"
+           class="bg-white text-blue-700 font-bold px-6 py-3 rounded-xl hover:bg-blue-50 transition flex items-center gap-2 flex-shrink-0">
+            <i class="fas fa-camera"></i> Scan Plat
+        </a>
     </div>
+
+    {{-- List Antrian --}}
+    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="font-bold text-slate-800">Daftar Antrian</h3>
+            <span class="text-xs bg-blue-100 text-blue-700 font-bold px-3 py-1 rounded-full">
+                {{ $antrians->total() }} kendaraan
+            </span>
+        </div>
+
+        @if($antrians->isEmpty())
+        <div class="text-center py-16">
+            <i class="fas fa-car text-4xl text-slate-300 mb-3"></i>
+            <p class="text-slate-500">Tidak ada kendaraan dalam antrian</p>
+        </div>
+        @else
+        <div class="divide-y divide-slate-100">
+            @foreach($antrians as $p)
+            <div class="px-6 py-4 flex items-center justify-between gap-4 hover:bg-slate-50 transition">
+                <div class="flex items-center gap-4">
+                    {{-- Nomor urut --}}
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+                        <span class="text-blue-700 font-bold text-sm">{{ $loop->iteration }}</span>
+                    </div>
+                    <div>
+                        <p class="font-bold text-slate-800 font-mono">{{ $p->kendaraan->no_plat }}</p>
+                        <p class="text-sm text-slate-500">{{ $p->kendaraan->nama_pemilik }}</p>
+                        <div class="flex gap-2 mt-0.5">
+                            <span class="text-xs text-slate-400">
+                                {{ $p->kendaraan->merk }} {{ $p->kendaraan->jenis }} · {{ $p->kendaraan->tahun }}
+                            </span>
+                            <span class="text-xs font-semibold px-1.5 py-0.5 rounded
+                                {{ $p->kendaraan->vehicle_type === 'baru' ? 'bg-blue-100 text-blue-600' : 'bg-yellow-100 text-yellow-600' }}">
+                                {{ $p->kendaraan->vehicle_type === 'baru' ? 'Baru' : 'Perpanjangan' }}
+                            </span>
+                            <span class="text-xs text-slate-400">
+                                <i class="fas {{ $p->jalur === 'online' ? 'fa-wifi' : 'fa-walking' }} mr-1"></i>{{ ucfirst($p->jalur) }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ route('operator.uji.create', $p->id) }}"
+                   class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-xl transition flex items-center gap-2 flex-shrink-0">
+                    <i class="fas fa-play"></i> Mulai Uji
+                </a>
+            </div>
+            @endforeach
+        </div>
+        <div class="px-6 py-4 border-t border-slate-100">
+            {{ $antrians->links() }}
+        </div>
+        @endif
+    </div>
+
 </div>
 @endsection

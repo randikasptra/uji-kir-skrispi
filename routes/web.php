@@ -63,10 +63,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/antrian',   [OperatorDashboardController::class, 'antrian'])->name('antrian');
         Route::get('/laporan',   [OperatorDashboardController::class, 'laporan'])->name('laporan');
 
+        // ⬇️ Tambahkan ini
+        Route::get('/scan-plat',       [OperatorDashboardController::class, 'scanPlat'])->name('scan-plat');
+        Route::post('/scan-plat/cari', [OperatorDashboardController::class, 'cariPlat'])->name('scan-plat.cari');
+        Route::post('/scan-plat/ocr',  [OperatorDashboardController::class, 'ocrPlat'])->name('scan-plat.ocr');
+
         Route::prefix('uji')->name('uji.')->group(function () {
-            Route::get('/{pendaftaran}/create',  [OperatorUjiController::class, 'create'])->name('create');
-            Route::post('/{pendaftaran}',        [OperatorUjiController::class, 'store'])->name('store');
-            Route::get('/hasil/{id}',            [OperatorUjiController::class, 'show'])->name('show');
+            Route::get('/{pendaftaran}/create', [OperatorUjiController::class, 'create'])->name('create');
+            Route::post('/{pendaftaran}',       [OperatorUjiController::class, 'store'])->name('store');
+            Route::get('/hasil/{id}',           [OperatorUjiController::class, 'show'])->name('show');
         });
     });
 

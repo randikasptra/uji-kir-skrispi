@@ -51,6 +51,36 @@
             </div>
         </div>
 
+        {{-- Tambah setelah vehicle_type --}}
+        <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-2">
+                <i class="fas fa-gas-pump mr-2 text-emerald-500"></i>Bahan Bakar
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+                <label class="cursor-pointer">
+                    <input type="radio" name="bahan_bakar" value="bensin"
+                        class="sr-only peer"
+                        {{ old('bahan_bakar', $kendaraan->bahan_bakar ?? 'bensin') === 'bensin' ? 'checked' : '' }}>
+                    <div class="p-4 border-2 border-slate-200 rounded-xl peer-checked:border-emerald-400 peer-checked:bg-emerald-50 transition text-center">
+                        <i class="fas fa-gas-pump text-emerald-500 text-lg mb-1 block"></i>
+                        <p class="text-xs font-bold text-slate-700">Bensin</p>
+                    </div>
+                </label>
+                <label class="cursor-pointer">
+                    <input type="radio" name="bahan_bakar" value="diesel"
+                        class="sr-only peer"
+                        {{ old('bahan_bakar', $kendaraan->bahan_bakar ?? '') === 'diesel' ? 'checked' : '' }}>
+                    <div class="p-4 border-2 border-slate-200 rounded-xl peer-checked:border-orange-400 peer-checked:bg-orange-50 transition text-center">
+                        <i class="fas fa-oil-can text-orange-500 text-lg mb-1 block"></i>
+                        <p class="text-xs font-bold text-slate-700">Diesel / Solar</p>
+                    </div>
+                </label>
+            </div>
+            @error('bahan_bakar')
+            <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+            @enderror
+        </div>
+
         {{-- Dokumen --}}
         <div class="bg-white rounded-2xl shadow-md border border-slate-100 p-6 space-y-5">
             <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Upload dokumen</p>
@@ -60,7 +90,7 @@
                     KTP <span class="text-red-500">*</span>
                 </label>
                 <input type="file" name="ktp" accept=".jpg,.jpeg,.png,.pdf"
-                       class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
+                    class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
             </div>
 
             <div>
@@ -68,7 +98,7 @@
                     STNK <span class="text-red-500">*</span>
                 </label>
                 <input type="file" name="stnk" accept=".jpg,.jpeg,.png,.pdf"
-                       class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
+                    class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
             </div>
 
             @if($kendaraan->vehicle_type === 'baru')
@@ -78,7 +108,7 @@
                     SRUT <span class="text-red-500">*</span>
                 </label>
                 <input type="file" name="srut" accept=".jpg,.jpeg,.png,.pdf"
-                       class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
+                    class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
             </div>
             @else
             <div class="p-4 bg-yellow-50 border border-yellow-200 rounded-xl">
@@ -89,14 +119,14 @@
                             Kartu Uji <span class="text-red-500">*</span>
                         </label>
                         <input type="file" name="kartu_uji" accept=".jpg,.jpeg,.png,.pdf"
-                               class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
+                            class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
                     </div>
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1">
                             Sertifikat Uji <span class="text-red-500">*</span>
                         </label>
                         <input type="file" name="sertifikat_uji" accept=".jpg,.jpeg,.png,.pdf"
-                               class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
+                            class="w-full text-sm text-slate-600 border border-slate-300 rounded-lg p-2" required>
                     </div>
                 </div>
             </div>
@@ -105,11 +135,11 @@
 
         <div class="flex items-center gap-3">
             <a href="{{ route('user.pendaftaran.create') }}"
-               class="px-5 py-2 text-sm text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg">
+                class="px-5 py-2 text-sm text-slate-500 hover:text-slate-700 border border-slate-200 rounded-lg">
                 ← Kembali
             </a>
             <button type="submit"
-                    class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transition text-sm">
+                class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-lg transition text-sm">
                 Kirim Pendaftaran
             </button>
         </div>
