@@ -1,3 +1,4 @@
+{{-- resources/views/pages/operator/dashboard.blade.php --}}
 @extends('layouts.operator')
 
 @section('page-title', 'Dashboard Operator')
@@ -10,16 +11,16 @@
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         @php
         $cards = [
-        ['label'=>'Antrian', 'value'=>$statistics['antrian'], 'icon'=>'fa-list-ol', 'color'=>'yellow'],
-        ['label'=>'Sedang Proses', 'value'=>$statistics['proses'], 'icon'=>'fa-spinner', 'color'=>'blue'],
-        ['label'=>'Lulus Hari Ini', 'value'=>$statistics['lulus_hari_ini'], 'icon'=>'fa-award', 'color'=>'green'],
-        ['label'=>'Tidak Lulus', 'value'=>$statistics['tidak_lulus_hari_ini'], 'icon'=>'fa-ban', 'color'=>'red'],
+            ['label'=>'Antrian', 'value'=>$statistics['antrian'], 'icon'=>'fa-list-ol', 'color'=>'yellow'],
+            ['label'=>'Sedang Proses', 'value'=>$statistics['proses'], 'icon'=>'fa-spinner', 'color'=>'blue'],
+            ['label'=>'Lulus Hari Ini', 'value'=>$statistics['lulus_hari_ini'], 'icon'=>'fa-award', 'color'=>'green'],
+            ['label'=>'Tidak Lulus', 'value'=>$statistics['tidak_lulus_hari_ini'], 'icon'=>'fa-ban', 'color'=>'red'],
         ];
         $colorMap = [
-        'yellow' => 'bg-yellow-100 text-yellow-600',
-        'blue' => 'bg-blue-100 text-blue-600',
-        'green' => 'bg-green-100 text-green-600',
-        'red' => 'bg-red-100 text-red-600',
+            'yellow' => 'bg-yellow-100 text-yellow-600',
+            'blue' => 'bg-blue-100 text-blue-600',
+            'green' => 'bg-green-100 text-green-600',
+            'red' => 'bg-red-100 text-red-600',
         ];
         @endphp
         @foreach($cards as $card)

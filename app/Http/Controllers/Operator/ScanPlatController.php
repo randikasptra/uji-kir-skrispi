@@ -114,63 +114,54 @@ class ScanPlatController extends Controller
      */
     private function ocrWithTesseract($imagePath)
     {
-        $tesseractPath = 'C:\\Program Files\\Tesseract-OCR\\tesseract.exe';
-        $tessdata      = 'C:\\Program Files\\Tesseract-OCR\\tessdata';
+        // Path ke Python 3.11
+        $pythonPath = 'py';
+        $scriptPath = base_path('ocr_plate.py');
 
-        if (!file_exists($tesseractPath)) {
-            throw new \Exception("Tesseract not found at: {$tesseractPath}");
+        if (!file_exists($scriptPath)) {
+            throw new \Exception("ocr_plate.py not found at: {$scriptPath}");
         }
 
-        // Set env via putenv — lebih reliable dari set command
-        putenv("TESSDATA_PREFIX={$tessdata}");
+        $command = sprintf('"%s" -3.11 "%s" "%s"', $pythonPath, $scriptPath, $imagePath);
 
-        $results = [];
+        Log::info('Running EasyOCR command: ' . $command);
 
-        foreach ([7, 6, 8] as $psm) {
-            $command = sprintf(
-                '"%s" "%s" stdout -l eng --psm %d --oem 3',
-                $tesseractPath,
-                $imagePath,
-                $psm
-            );
+        $descriptors = [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ];
 
-            Log::info("Trying PSM {$psm}: {$command}");
+        $process = proc_open($command, $descriptors, $pipes);
 
-            // Pakai proc_open — lebih reliable dari shell_exec di Windows
-            $descriptors = [
-                0 => ['pipe', 'r'],  // stdin
-                1 => ['pipe', 'w'],  // stdout
-                2 => ['pipe', 'w'],  // stderr
-            ];
-
-            $env = array_merge($_ENV, ['TESSDATA_PREFIX' => $tessdata]);
-            $process = proc_open($command, $descriptors, $pipes, null, $env);
-
-            if (is_resource($process)) {
-                fclose($pipes[0]);
-                $stdout = stream_get_contents($pipes[1]);
-                $stderr = stream_get_contents($pipes[2]);
-                fclose($pipes[1]);
-                fclose($pipes[2]);
-                $exitCode = proc_close($process);
-
-                Log::info("PSM {$psm} result", [
-                    'stdout' => $stdout,
-                    'stderr' => $stderr,
-                    'exit'   => $exitCode,
-                ]);
-
-                if ($exitCode === 0 && !empty(trim($stdout))) {
-                    $results[] = trim($stdout);
-                }
-            }
+        if (!is_resource($process)) {
+            throw new \Exception('Failed to start EasyOCR process');
         }
 
-        if (empty($results)) {
-            throw new \Exception('Tesseract returned no output for all PSM modes');
+        fclose($pipes[0]);
+        $stdout   = stream_get_contents($pipes[1]);
+        $stderr   = stream_get_contents($pipes[2]);
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        $exitCode = proc_close($process);
+
+        Log::info('EasyOCR output', [
+            'stdout'   => $stdout,
+            'stderr'   => $stderr,
+            'exitCode' => $exitCode,
+        ]);
+
+        if ($exitCode !== 0 || empty(trim($stdout))) {
+            throw new \Exception('EasyOCR failed: ' . $stderr);
         }
 
-        return implode("\n", $results);
+        $data = json_decode(trim($stdout), true);
+
+        if (!$data || !$data['success']) {
+            throw new \Exception('EasyOCR error: ' . ($data['error'] ?? 'unknown'));
+        }
+
+        return $data['text'];
     }
 
     /**
@@ -184,35 +175,50 @@ class ScanPlatController extends Controller
 
         Log::info('OCR cleaned text: ' . $text);
 
-        // Ambil semua token
-        $tokens = explode(' ', $text);
+        // Coba match pattern plat lengkap dulu: B 1387 DKC
+        if (preg_match('/\b([A-Z]{1,2})\s+(\d{3,4})\s+([A-Z]{1,3})\b/', $text, $m)) {
+            $plat = "{$m[1]} {$m[2]} {$m[3]}";
+            Log::info('Extracted plate (full): ' . $plat);
+            return $plat;
+        }
 
-        $hurufAwal = null;
-        $angka     = null;
+        // Fallback: token-based parsing
+        $tokens = explode(' ', $text);
+        $hurufAwal  = null;
+        $angka      = null;
         $hurufAkhir = null;
 
         foreach ($tokens as $token) {
-            // Token angka murni → nomor plat
-            if (preg_match('/^\d{1,4}$/', $token) && !$angka) {
+            $token = trim($token);
+            if (empty($token)) continue;
+
+            // Skip angka 2 digit kebawah (bulan/tahun seperti 05, 26, 09, 27)
+            if (preg_match('/^\d{1,2}$/', $token)) continue;
+
+            // Angka 3-4 digit → nomor plat
+            if (preg_match('/^\d{3,4}$/', $token) && !$angka) {
                 $angka = $token;
             }
-            // Token huruf murni 1-3 char → huruf awal atau akhir
+            // Huruf murni
             elseif (preg_match('/^[A-Z]{1,3}$/', $token)) {
                 if (!$hurufAwal) {
-                    $hurufAwal = $token[0]; // Ambil 1 karakter saja (B, D, F, dll)
-                } else {
+                    $hurufAwal = $token[0];
+                } elseif (!$hurufAkhir) {
                     $hurufAkhir = $token;
                 }
             }
-            // Token campuran seperti "P18" → kemungkinan huruf awal yg salah baca
-            elseif (preg_match('/^[A-Z]\d+$/', $token) && !$hurufAwal) {
-                $hurufAwal = $token[0]; // Ambil huruf pertamanya saja
+            // Token campuran "P18" → ambil huruf pertama
+            elseif (preg_match('/^([A-Z])(\d+)$/', $token, $m) && !$hurufAwal) {
+                $hurufAwal = $m[1];
+                if (!$angka && strlen($m[2]) >= 3) {
+                    $angka = $m[2];
+                }
             }
-            // Token campuran seperti "B1387" → split
-            elseif (preg_match('/^([A-Z]{1,2})(\d{1,4})([A-Z]{0,3})$/', $token, $m)) {
+            // Token "B1387DKC" → split langsung
+            elseif (preg_match('/^([A-Z]{1,2})(\d{3,4})([A-Z]{1,3})$/', $token, $m)) {
                 $hurufAwal  = $hurufAwal  ?? $m[1];
                 $angka      = $angka      ?? $m[2];
-                $hurufAkhir = $hurufAkhir ?? ($m[3] ?: null);
+                $hurufAkhir = $hurufAkhir ?? $m[3];
             }
         }
 
@@ -220,13 +226,12 @@ class ScanPlatController extends Controller
             $plat = $hurufAkhir
                 ? "{$hurufAwal} {$angka} {$hurufAkhir}"
                 : "{$hurufAwal} {$angka}";
-            Log::info('Extracted plate: ' . $plat);
+            Log::info('Extracted plate (token): ' . $plat);
             return $plat;
         }
 
         return null;
     }
-
     /**
      * Hitung confidence/akurasi OCR
      */

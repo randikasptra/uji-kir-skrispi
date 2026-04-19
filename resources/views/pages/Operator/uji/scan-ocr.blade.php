@@ -33,19 +33,23 @@
             </div>
         </div>
         <div class="p-4 space-y-3">
+
             {{-- Video feed --}}
             <div class="relative bg-slate-900 rounded-xl overflow-hidden aspect-video">
                 <video id="video" autoplay playsinline
                     class="w-full h-full object-cover hidden"></video>
                 <canvas id="canvas" class="hidden"></canvas>
+
                 <div id="cam-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-slate-500">
                     <i class="fas fa-camera text-4xl mb-2 text-slate-600"></i>
                     <p class="text-sm">Klik "Buka Kamera" untuk scan plat</p>
                 </div>
 
-                {{-- Overlay guide --}}
-                <div id="cam-guide" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
-                    <div class="border-2 border-yellow-400 rounded-lg w-3/4 h-1/3 flex items-center justify-center">
+                {{-- Overlay guide — posisi & ukuran match dengan crop JS --}}
+                <div id="cam-guide" class="hidden absolute inset-0 pointer-events-none"
+                    style="display:none; align-items:center; justify-content:center; padding-bottom: 12%">
+                    <div class="border-2 border-yellow-400 rounded-lg flex items-center justify-center"
+                        style="width:80%; height:28%; position:absolute; top:50%; left:50%; transform:translate(-50%, -60%)">
                         <span class="text-yellow-400 text-xs font-semibold bg-black/40 px-2 py-1 rounded">
                             Arahkan plat nomor ke sini
                         </span>
@@ -53,32 +57,31 @@
                 </div>
             </div>
 
-            {{-- Preview hasil foto --}}
+            {{-- Preview hasil crop --}}
             <div id="preview-container" class="hidden">
                 <img id="preview-img" class="w-full rounded-xl border border-slate-200" src="" alt="Preview">
-                <p class="text-xs text-slate-400 text-center mt-1">Foto diambil — OCR sedang memproses...</p>
+                <p class="text-xs text-slate-400 text-center mt-1" id="preview-status">
+                    Foto diambil — OCR sedang memproses...
+                </p>
             </div>
 
             {{-- Hasil OCR --}}
             <div id="ocr-result" class="hidden bg-blue-50 border border-blue-200 rounded-xl p-3 text-center">
                 <p class="text-xs text-blue-500 font-semibold mb-1">Plat terdeteksi (bisa diedit):</p>
-
-                {{-- Ganti dari <p> ke <input> agar bisa diedit langsung --}}
                 <input id="ocr-text"
-                    class="w-full text-center text-2xl font-bold text-blue-700 font-mono tracking-widest 
-               bg-white border-2 border-blue-300 rounded-lg px-3 py-2 focus:outline-none 
-               focus:border-blue-500"
+                    class="w-full text-center text-2xl font-bold text-blue-700 font-mono tracking-widest
+                           bg-white border-2 border-blue-300 rounded-lg px-3 py-2 focus:outline-none
+                           focus:border-blue-500 uppercase"
                     type="text" value="" maxlength="12">
-
                 <p class="text-xs text-slate-400 mt-1">
                     <i class="fas fa-info-circle"></i> Koreksi jika ada huruf yang salah
                 </p>
-
                 <button id="btn-use-ocr"
                     class="mt-2 text-xs bg-blue-600 text-white font-semibold px-4 py-1.5 rounded-lg hover:bg-blue-700 transition">
                     Gunakan hasil ini
                 </button>
             </div>
+
         </div>
     </div>
 
@@ -120,6 +123,9 @@
                     facingMode: 'environment',
                     width: {
                         ideal: 1280
+                    },
+                    height: {
+                        ideal: 720
                     }
                 }
             });
@@ -127,9 +133,13 @@
             video.srcObject = stream;
             video.classList.remove('hidden');
             document.getElementById('cam-placeholder').classList.add('hidden');
-            document.getElementById('cam-guide').classList.remove('hidden');
+
+            // Tampilkan guide box
+            const guide = document.getElementById('cam-guide');
+            guide.style.display = 'flex';
+
             document.getElementById('btn-snap').disabled = false;
-            this.textContent = '🟢 Kamera aktif';
+            this.innerHTML = '🟢 Kamera aktif';
             this.disabled = true;
         } catch (err) {
             alert('Tidak dapat mengakses kamera: ' + err.message);
@@ -145,22 +155,31 @@
         const vw = video.videoWidth;
         const vh = video.videoHeight;
 
-        // Crop area sesuai guide box kuning (75% lebar, 33% tinggi, di tengah)
-        const cropW = Math.floor(vw * 0.75);
-        const cropH = Math.floor(vh * 0.33);
+        // Crop area sesuai guide box (80% lebar, 28% tinggi, posisi tengah-atas)
+        const cropW = Math.floor(vw * 0.80);
+        const cropH = Math.floor(vh * 0.28);
         const cropX = Math.floor((vw - cropW) / 2);
-        const cropY = Math.floor((vh - cropH) / 2);
+        const cropY = Math.floor(vh * 0.36); // sedikit di atas tengah
 
         canvas.width = cropW;
         canvas.height = cropH;
-
-        // Hanya gambar area crop saja
         ctx.drawImage(video, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
 
-        const imageData = canvas.toDataURL('image/jpeg', 0.95);
+        // Scale 2x — EasyOCR lebih akurat dengan gambar yang lebih besar
+        const scaleCanvas = document.createElement('canvas');
+        scaleCanvas.width = cropW * 2;
+        scaleCanvas.height = cropH * 2;
+        const scaleCtx = scaleCanvas.getContext('2d');
+        scaleCtx.imageSmoothingEnabled = true;
+        scaleCtx.imageSmoothingQuality = 'high';
+        scaleCtx.drawImage(canvas, 0, 0, scaleCanvas.width, scaleCanvas.height);
 
+        const imageData = scaleCanvas.toDataURL('image/jpeg', 0.95);
+
+        // Tampilkan preview hasil crop
         document.getElementById('preview-img').src = imageData;
         document.getElementById('preview-container').classList.remove('hidden');
+        document.getElementById('preview-status').textContent = 'Foto diambil — OCR sedang memproses...';
         document.getElementById('ocr-result').classList.add('hidden');
 
         fetch('{{ route("operator.scan-plat.ocr") }}', {
@@ -175,23 +194,34 @@
             })
             .then(r => r.json())
             .then(data => {
+                document.getElementById('preview-status').textContent = 'Foto diambil — selesai diproses.';
                 if (data.plat) {
-                    // Set value ke input, bukan textContent
                     document.getElementById('ocr-text').value = data.plat;
                     document.getElementById('ocr-result').classList.remove('hidden');
                 } else {
                     alert('OCR tidak berhasil mendeteksi plat. Silakan input manual.');
                 }
             })
-            .catch(() => alert('Gagal memproses OCR. Gunakan input manual.'));
+            .catch(() => {
+                document.getElementById('preview-status').textContent = 'Gagal memproses OCR.';
+                alert('Gagal memproses OCR. Gunakan input manual.');
+            });
     });
 
     // ── Pakai hasil OCR → isi input manual ─────────────────────────────
     document.getElementById('btn-use-ocr').addEventListener('click', function() {
-        // Ambil dari value input, bukan textContent
-        const plat = document.getElementById('ocr-text').value;
+        const plat = document.getElementById('ocr-text').value.toUpperCase().trim();
+        if (!plat) {
+            alert('Plat kosong, silakan isi manual.');
+            return;
+        }
         document.getElementById('input-plat').value = plat;
         document.getElementById('form-cari').submit();
+    });
+
+    // ── Auto uppercase saat mengetik di input OCR ───────────────────────
+    document.getElementById('ocr-text').addEventListener('input', function() {
+        this.value = this.value.toUpperCase();
     });
 </script>
 @endsection
