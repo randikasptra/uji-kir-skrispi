@@ -11,14 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 7. create_hasil_akhirs_table.php ✏️ Hapus kendaraan_id redundan
         Schema::create('hasil_akhirs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pendaftaran_id')->constrained()->cascadeOnDelete();
-            $table->enum('hasil', ['lulus', 'revisi']);
-            $table->text('catatan')->nullable();
-
             $table->foreignId('operator_id')->constrained('users')->cascadeOnDelete();
-
+            $table->datetime('tanggal_uji');
+            $table->enum('hasil', ['lulus', 'tidak_lulus']);
+            $table->text('catatan')->nullable();
             $table->timestamps();
         });
     }

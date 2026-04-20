@@ -28,7 +28,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        // ========== TAMBAHKAN KODE INI ==========
         // Redirect berdasarkan role
         $user = Auth::user();
 
@@ -39,7 +38,6 @@ class AuthenticatedSessionController extends Controller
         } else {
             return redirect()->intended(route('user.dashboard'));
         }
-        // ========== SAMPAI SINI ==========
     }
 
     /**
@@ -53,6 +51,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect('/'); // ✅ Sudah benar
     }
 }

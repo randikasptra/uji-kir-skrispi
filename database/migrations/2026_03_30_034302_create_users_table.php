@@ -10,14 +10,12 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-
             $table->string('name');
             $table->string('email', 150)->unique();
-            $table->string('password');
-
+            $table->string('password')->nullable();
             $table->enum('role', ['admin', 'user', 'operator'])->default('user');
-
-            $table->timestamps();
+            $table->string('google_id')->nullable();
+            $table->timestamps(); 
         });
     }
 

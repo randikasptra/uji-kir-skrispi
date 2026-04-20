@@ -11,13 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // 8. create_ocr_logs_table.php ✏️ Perkaya kolom sesuai fitur skripsi
         Schema::create('ocr_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('kendaraan_id')->constrained()->cascadeOnDelete();
-            $table->string('gambar');
-            $table->string('hasil_teks');
+            $table->foreignId('kendaraan_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('no_plat_terbaca')->nullable();   // hasil parse OCR
+            $table->string('gambar');                         // path gambar input
+            $table->text('hasil_teks');                       // raw teks dari OCR
+            $table->float('confidence')->nullable();          // tingkat akurasi OCR (%)
+            $table->enum('status', ['cocok', 'tidak_cocok', 'tidak_dikenal'])->nullable();
             $table->timestamps();
-        });;
+        });
     }
 
     /**

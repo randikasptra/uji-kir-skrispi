@@ -9,8 +9,10 @@ class Kendaraan extends Model
     protected $fillable = [
         'user_id',
         'no_plat',
+        'nama_pemilik',
         'merk',
         'jenis',
+        'bahan_bakar',
         'tahun'
     ];
 
